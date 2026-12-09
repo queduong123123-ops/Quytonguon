@@ -63,42 +63,42 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 bg-gradient-to-r from-sky-950 via-blue-900 to-sky-800 text-white shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 w-full sm:flex-1">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
           <svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
         </div>
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
               Đơn vị: 000đ
             </span>
-            <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-300/30 flex items-center gap-1.5">
+            <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-300/30 flex items-center gap-1.5 whitespace-nowrap shrink-0">
               <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-              <span id="syncStatusText">Đang kết nối trực tuyến...</span>
+              <span id="syncStatusText">Đang kết nối...</span>
             </span>
-            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-200 border border-white/20 flex items-center gap-1.5">
+            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-200 border border-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               Chế độ: Chỉ xem
             </span>
           </div>
-          <h1 class="text-xs sm:text-base md:text-lg font-extrabold tracking-tight leading-snug break-words mt-1">
+          <h1 class="text-sm sm:text-base md:text-lg font-extrabold tracking-tight leading-snug mt-1.5">
             SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG
           </h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-2 flex-wrap justify-start sm:justify-end shrink-0">
         <button id="unitToggleBtn" onclick="toggleUnitMode()" title="Đổi cách hiển thị số tiền"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5 cursor-pointer">
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
           <span>Hiển thị:</span>
           <strong id="unitLabel" class="text-amber-300">000đ</strong>
         </button>
 
         <button onclick="window.print()" title="In sổ / Lưu PDF"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1 cursor-pointer">
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
@@ -106,8 +106,8 @@
         </button>
 
         <button id="authActionBtn" onclick="handleAuthButton()"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
           <span id="authBtnText">Đăng nhập Quản trị</span>
@@ -619,7 +619,10 @@
 
     const DEFAULT_ADMIN_PASS = 'queduong2026';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'so-thu-chi-que-duong';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const EXTERNAL_CLOUD_CONFIG = null;
+    const rawFirebaseConfig = typeof __firebase_config !== 'undefined'
+      ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
+      : EXTERNAL_CLOUD_CONFIG;
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
     let db = null;
@@ -693,14 +696,14 @@
     }
 
     async function initOnlineSync() {
-      if (!firebaseConfig || !firebaseConfig.apiKey) {
+      if (!rawFirebaseConfig || !rawFirebaseConfig.apiKey) {
         setSyncBadge('error', 'Chưa cấu hình lưu trữ trực tuyến');
         renderAll();
         return;
       }
 
       try {
-        const app = initializeApp(firebaseConfig);
+        const app = initializeApp(rawFirebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
