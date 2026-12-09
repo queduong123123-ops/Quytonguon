@@ -112,6 +112,11 @@
           </svg>
           <span id="authBtnText">Đăng nhập Quản trị</span>
         </button>
+
+        <button onclick="openCloudSetupModal()" title="Cài đặt lưu trữ trực tuyến"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
+          <span>Cài đặt lưu</span>
+        </button>
       </div>
     </div>
   </header>
@@ -538,6 +543,39 @@
     </div>
   </div>
 
+  <!-- MODAL 6: CLOUD STORAGE SETUP -->
+  <div id="cloudSetupModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-extrabold text-slate-900">Cài đặt lưu trữ trực tuyến</h3>
+        <button onclick="closeModal('cloudSetupModal')" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">
+        Khi mở trang web bên ngoài (như GitHub Pages), hãy dán chuỗi cấu hình lưu trữ đám mây (dạng JSON có <code class="font-bold">apiKey</code>, <code class="font-bold">projectId</code>...) rồi bấm kết nối để lưu bút toán mới trực tuyến.
+      </p>
+      <form onsubmit="saveCloudConfigFromModal(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mã sổ trực tuyến (tùy chọn)</label>
+          <input id="cloudBookIdInput" type="text" placeholder="VD: to-nguon-que-duong"
+            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Cấu hình kết nối trực tuyến (JSON)</label>
+          <textarea id="cloudConfigJsonInput" rows="6" required
+            placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none font-mono"></textarea>
+        </div>
+        <div class="flex justify-between items-center gap-2 pt-2">
+          <button type="button" onclick="clearSavedCloudConfig()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer">Xóa cấu hình</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('cloudSetupModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Hủy</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white cursor-pointer">Lưu & Kết nối</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-xs sm:max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-white/15 no-print">
     <span id="toastMessage"></span>
@@ -618,12 +656,36 @@
     ];
 
     const DEFAULT_ADMIN_PASS = 'queduong2026';
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'so-thu-chi-que-duong';
+    const CLOUD_CONFIG_KEY = 'so_thu_chi_que_duong_cloud_cfg_v1';
+    const CLOUD_BOOK_ID_KEY = 'so_thu_chi_que_duong_book_id_v1';
+
+    let customBookId = '';
+    try {
+      customBookId = localStorage.getItem(CLOUD_BOOK_ID_KEY) || '';
+    } catch (e) {}
+
+    const appId = customBookId || (typeof __app_id !== 'undefined' ? __app_id : 'so-thu-chi-que-duong');
     const EXTERNAL_CLOUD_CONFIG = null;
+
+    function loadSavedCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
     const rawFirebaseConfig = typeof __firebase_config !== 'undefined'
       ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
-      : EXTERNAL_CLOUD_CONFIG;
+      : (loadSavedCloudConfig() || EXTERNAL_CLOUD_CONFIG);
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let activeCloudConfig = rawFirebaseConfig;
+    let activeAppId = appId;
+    let unsubscribeSnapshot = null;
 
     let db = null;
     let auth = null;
@@ -645,8 +707,70 @@
 
     function getLedgerDocRef() {
       if (!db) return null;
-      return doc(db, 'artifacts', appId, 'public', 'data', 'ledger_que_duong', 'main_book');
+      return doc(db, 'artifacts', activeAppId, 'public', 'data', 'ledger_que_duong', 'main_book');
     }
+
+    function openCloudSetupModal() {
+      document.getElementById('cloudBookIdInput').value = activeAppId || 'so-thu-chi-que-duong';
+      document.getElementById('cloudConfigJsonInput').value = activeCloudConfig
+        ? JSON.stringify(activeCloudConfig, null, 2)
+        : '';
+      openModal('cloudSetupModal');
+    }
+    window.openCloudSetupModal = openCloudSetupModal;
+
+    function saveCloudConfigFromModal(e) {
+      e.preventDefault();
+      const rawText = document.getElementById('cloudConfigJsonInput').value.trim();
+      const bookIdVal = (document.getElementById('cloudBookIdInput').value || '').trim() || 'so-thu-chi-que-duong';
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (err) {
+        const match = rawText.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            parsed = JSON.parse(match[0]);
+          } catch (err2) {
+            parsed = null;
+          }
+        }
+      }
+
+      if (!parsed || !parsed.apiKey) {
+        showToast('Cấu hình chưa đúng định dạng JSON hoặc thiếu apiKey.', true);
+        return;
+      }
+
+      try {
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(parsed));
+        localStorage.setItem(CLOUD_BOOK_ID_KEY, bookIdVal);
+      } catch (err) {}
+
+      activeCloudConfig = parsed;
+      activeAppId = bookIdVal;
+      closeModal('cloudSetupModal');
+      initOnlineSync(true);
+    }
+    window.saveCloudConfigFromModal = saveCloudConfigFromModal;
+
+    function clearSavedCloudConfig() {
+      try {
+        localStorage.removeItem(CLOUD_CONFIG_KEY);
+        localStorage.removeItem(CLOUD_BOOK_ID_KEY);
+      } catch (err) {}
+      activeCloudConfig = null;
+      isOnlineReady = false;
+      if (typeof unsubscribeSnapshot === 'function') {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      setSyncBadge('error', 'Chưa cấu hình lưu trữ trực tuyến');
+      closeModal('cloudSetupModal');
+      showToast('Đã xóa cấu hình lưu trữ trực tuyến trên trình duyệt này.');
+    }
+    window.clearSavedCloudConfig = clearSavedCloudConfig;
 
     function setSyncBadge(mode, text) {
       const dot = document.getElementById('syncDot');
@@ -685,29 +809,25 @@
           updatedBy: currentUser.uid
         });
         setSyncBadge('live', 'Đã đồng bộ trực tuyến');
-        if (customToast) showToast(customToast);
-        return true;
-      } catch (err) {
-        console.error('Lỗi lưu dữ liệu trực tuyến:', err);
-        setSyncBadge('error', 'Lỗi lưu trực tuyến');
-        showToast('Không thể lưu dữ liệu trực tuyến. Vui lòng kiểm tra kết nối mạng.', true);
-        return false;
-      }
-    }
-
-    async function initOnlineSync() {
-      if (!rawFirebaseConfig || !rawFirebaseConfig.apiKey) {
+    async function initOnlineSync(isReconnect = false) {
+      if (!activeCloudConfig || !activeCloudConfig.apiKey) {
         setSyncBadge('error', 'Chưa cấu hình lưu trữ trực tuyến');
         renderAll();
         return;
       }
 
       try {
-        const app = initializeApp(rawFirebaseConfig);
+        if (typeof unsubscribeSnapshot === 'function') {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        setSyncBadge('saving', 'Đang kết nối trực tuyến...');
+        const appName = isReconnect ? `ledger_app_${Date.now()}` : '[DEFAULT]';
+        const app = initializeApp(activeCloudConfig, appName);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (initialAuthToken) {
+        if (initialAuthToken && !isReconnect) {
           await signInWithCustomToken(auth, initialAuthToken);
         } else {
           await signInAnonymously(auth);
@@ -715,7 +835,7 @@
         currentUser = auth.currentUser;
 
         const ref = getLedgerDocRef();
-        onSnapshot(
+        unsubscribeSnapshot = onSnapshot(
           ref,
           async (snap) => {
             if (snap.exists()) {
@@ -732,6 +852,7 @@
               isOnlineReady = true;
               setSyncBadge('live', 'Đã đồng bộ trực tuyến');
               renderAll();
+              if (isReconnect) showToast('Đã kết nối lưu trữ trực tuyến thành công!');
             } else {
               isOnlineReady = true;
               await setDoc(ref, {
@@ -744,18 +865,21 @@
               });
               setSyncBadge('live', 'Đã đồng bộ trực tuyến');
               renderAll();
+              if (isReconnect) showToast('Đã khởi tạo sổ và kết nối trực tuyến thành công!');
             }
           },
           (err) => {
             console.error('Lỗi lắng nghe dữ liệu trực tuyến:', err);
+            isOnlineReady = false;
             setSyncBadge('error', 'Mất kết nối trực tuyến');
-            showToast('Lỗi đồng bộ trực tuyến. Vui lòng tải lại trang.', true);
+            showToast('Lỗi đồng bộ trực tuyến. Kiểm tra quyền đọc/ghi hoặc cấu hình.', true);
           }
         );
       } catch (err) {
         console.error('Lỗi khởi tạo kết nối trực tuyến:', err);
+        isOnlineReady = false;
         setSyncBadge('error', 'Lỗi kết nối trực tuyến');
-        showToast('Không thể kết nối dịch vụ trực tuyến.', true);
+        showToast('Không thể kết nối dịch vụ lưu trữ trực tuyến.', true);
       }
     }
 
