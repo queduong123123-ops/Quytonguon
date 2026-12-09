@@ -528,68 +528,115 @@
     <span id="toastMessage"></span>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <!-- CORE LEDGER UI & INTERACTIONS (RUNS IMMEDIATELY, NEVER BLOCKED BY NETWORK) -->
+  <script>
     const BOOK1_OPENING_BALANCE = 1730;
-    const BOOK1_INITIAL_RECORDS = [{"id": 1, "excelRow": 5, "dateDisp": "27/06/2023", "dateIso": "2023-06-27", "content": "Mua dầu gội +xà bông thơm + giặt + kem đánh răng ", "thu": 0, "chi": 485, "note": "Huyến bàn giao cho Nam", "excelBalance": 1245}, {"id": 2, "excelRow": 6, "dateDisp": "17/08/2023", "dateIso": "2023-08-17", "content": "Mua chè 2 kg", "thu": 0, "chi": 400, "note": "", "excelBalance": 845}, {"id": 3, "excelRow": 7, "dateDisp": "24/08/2023", "dateIso": "2023-08-24", "content": "Mua dầu gội +xà bông thơm + giặt + kem đánh răng ", "thu": 504, "chi": 504, "note": "Thế Anh ủng hộ quỹ", "excelBalance": 845}, {"id": 4, "excelRow": 8, "dateDisp": "20/10/2023", "dateIso": "2023-10-20", "content": "Quà 20/10 cho Hải tạp vụ", "thu": 0, "chi": 200, "note": "", "excelBalance": 645}, {"id": 5, "excelRow": 9, "dateDisp": "11/02/2023", "dateIso": "2023-02-11", "content": "Anh Long ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 945}, {"id": 6, "excelRow": 10, "dateDisp": "13/11/2023", "dateIso": "2023-11-13", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 545}, {"id": 7, "excelRow": 11, "dateDisp": "15/11/2023", "dateIso": "2023-11-15", "content": "Mua dầu gội +xà bông thơm +  kem đánh răng ", "thu": 0, "chi": 270, "note": "", "excelBalance": 275}, {"id": 8, "excelRow": 12, "dateDisp": "31/01/2024", "dateIso": "2024-01-31", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": -125}, {"id": 9, "excelRow": 13, "dateDisp": "02/07/2024", "dateIso": "2024-07-02", "content": "Mừng tuổi Hải", "thu": 0, "chi": 200, "note": "", "excelBalance": -325}, {"id": 10, "excelRow": 14, "dateDisp": "02/07/2024", "dateIso": "2024-07-02", "content": "Thu quỹ", "thu": 1000, "chi": 0, "note": "", "excelBalance": 675}, {"id": 11, "excelRow": 15, "dateDisp": "25/03/2024", "dateIso": "2024-03-25", "content": "mua xà bông thơm + kem đánh răng", "thu": 0, "chi": 60, "note": "", "excelBalance": 615}, {"id": 12, "excelRow": 16, "dateDisp": "04/08/2024", "dateIso": "2024-08-04", "content": "Mua dầu gội đầu", "thu": 0, "chi": 155, "note": "", "excelBalance": 460}, {"id": 13, "excelRow": 17, "dateDisp": "14/04/2024", "dateIso": "2024-04-14", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 60}, {"id": 14, "excelRow": 18, "dateDisp": "24/04/2024", "dateIso": "2024-04-24", "content": "Thế Anh ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 360}, {"id": 15, "excelRow": 19, "dateDisp": "24/04/2024", "dateIso": "2024-04-24", "content": "mua vợt muỗi + xà bông thơm", "thu": 0, "chi": 160, "note": "", "excelBalance": 200}, {"id": 16, "excelRow": 20, "dateDisp": "05/04/2024", "dateIso": "2024-04-05", "content": "a Long ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 500}, {"id": 17, "excelRow": 21, "dateDisp": "05/04/2024", "dateIso": "2024-04-05", "content": "Thu quỹ tổ ", "thu": 1400, "chi": 0, "note": "7 người *200k", "excelBalance": 1900}, {"id": 18, "excelRow": 22, "dateDisp": "27/05/2024", "dateIso": "2024-05-27", "content": "Nam ủng hộ quỹ 500k ", "thu": 500, "chi": 0, "note": "", "excelBalance": 2400}, {"id": 19, "excelRow": 23, "dateDisp": "07/04/2024", "dateIso": "2024-04-07", "content": "mr Sơn ủng hộ quỹ tổ 500k", "thu": 500, "chi": 0, "note": "", "excelBalance": 2900}, {"id": 20, "excelRow": 24, "dateDisp": "25/07/2024", "dateIso": "2024-07-25", "content": "Mr Thế Anh ủng hộ quỹ 340k (mua đồ)", "thu": 340, "chi": 340, "note": "", "excelBalance": 2900}, {"id": 21, "excelRow": 25, "dateDisp": "31/07/2024", "dateIso": "2024-07-31", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 2500}, {"id": 22, "excelRow": 26, "dateDisp": "26/08/2024", "dateIso": "2024-08-26", "content": "mr Bảo ủng hộ quỹ", "thu": 500, "chi": 0, "note": "", "excelBalance": 3000}, {"id": 23, "excelRow": 27, "dateDisp": "24/09/2024", "dateIso": "2024-09-24", "content": "Thế Anh mua 01 bánh xà bông", "thu": 0, "chi": 45, "note": "", "excelBalance": 2955}, {"id": 24, "excelRow": 28, "dateDisp": "29/09/2024", "dateIso": "2024-09-29", "content": "mua xà bông thơm + kem đánh răng + Dầu gội", "thu": 0, "chi": 506, "note": "", "excelBalance": 2449}, {"id": 25, "excelRow": 29, "dateDisp": "18/10/2024", "dateIso": "2024-10-18", "content": "Mua quà 20/10 cho Hải tạp vụ", "thu": 0, "chi": 200, "note": "", "excelBalance": 2249}, {"id": 26, "excelRow": 30, "dateDisp": "11/04/2024", "dateIso": "2024-04-11", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 1849}, {"id": 27, "excelRow": 31, "dateDisp": "12/12/2024", "dateIso": "2024-12-12", "content": "mua xà phòng giặt", "thu": 0, "chi": 120, "note": "", "excelBalance": 1729}, {"id": 28, "excelRow": 32, "dateDisp": "19/12/2024", "dateIso": "2024-12-19", "content": "bán dầu nhớt thải", "thu": 500, "chi": 0, "note": "", "excelBalance": 2229}, {"id": 29, "excelRow": 33, "dateDisp": "25/12/2024", "dateIso": "2024-12-25", "content": "Mr Long ủng hộ quỹ tổ", "thu": 500, "chi": 0, "note": "", "excelBalance": 2729}, {"id": 30, "excelRow": 34, "dateDisp": "26/12/2024", "dateIso": "2024-12-26", "content": "Mua 2 kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 2329}, {"id": 31, "excelRow": 35, "dateDisp": "02/04/2025", "dateIso": "2025-04-02", "content": "tiền lễ", "thu": 50, "chi": 0, "note": "", "excelBalance": 2379}, {"id": 32, "excelRow": 36, "dateDisp": "02/04/2025", "dateIso": "2025-04-02", "content": "lì xì Hải TV", "thu": 0, "chi": 200, "note": "", "excelBalance": 2179}, {"id": 33, "excelRow": 37, "dateDisp": "02/12/2025", "dateIso": "2025-12-02", "content": "mua giá để bình nước", "thu": 0, "chi": 147, "note": "", "excelBalance": 2032}, {"id": 34, "excelRow": 38, "dateDisp": "27/03/2025", "dateIso": "2025-03-27", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 200, "chi": 0, "note": "", "excelBalance": 2232}, {"id": 35, "excelRow": 39, "dateDisp": "04/01/2025", "dateIso": "2025-01-04", "content": "mr Thế Anh ủng hộ quỹ tổ ", "thu": 200, "chi": 0, "note": "", "excelBalance": 2432}, {"id": 36, "excelRow": 40, "dateDisp": "04/05/2025", "dateIso": "2025-05-04", "content": "mua vợt muỗi ", "thu": 0, "chi": 110, "note": "", "excelBalance": 2322}, {"id": 37, "excelRow": 41, "dateDisp": "17/04/2025", "dateIso": "2025-04-17", "content": "mua 02 dầu gội + 10 xà phòng tắm + 02 kem đánh răng", "thu": 0, "chi": 525, "note": "", "excelBalance": 1797}, {"id": 38, "excelRow": 42, "dateDisp": "23/04/2025", "dateIso": "2025-04-23", "content": "mr Bảo ủng hộ quỹ", "thu": 200, "chi": 0, "note": "", "excelBalance": 1997}, {"id": 39, "excelRow": 43, "dateDisp": "05/12/2025", "dateIso": "2025-12-05", "content": "mua xà phòng giặt", "thu": 0, "chi": 115, "note": "", "excelBalance": 1882}, {"id": 40, "excelRow": 44, "dateDisp": "14/07/2025", "dateIso": "2025-07-14", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 1482}, {"id": 41, "excelRow": 45, "dateDisp": "28/07/2025", "dateIso": "2025-07-28", "content": "mrThế Anh ủng hộ quỹ tổ", "thu": 200, "chi": 0, "note": "", "excelBalance": 1682}, {"id": 42, "excelRow": 46, "dateDisp": "20/09/2025", "dateIso": "2025-09-20", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 1282}, {"id": 43, "excelRow": 47, "dateDisp": "25/09/2025", "dateIso": "2025-09-25", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1582}, {"id": 44, "excelRow": 48, "dateDisp": "11/12/2025", "dateIso": "2025-12-11", "content": "mua 01 lọ dầu gội + 06 xà phòng tắm+ 01 kem đánh răng+ 03kg omo", "thu": 0, "chi": 403, "note": "", "excelBalance": 1179}, {"id": 45, "excelRow": 49, "dateDisp": "21/12/2025", "dateIso": "2025-12-21", "content": "mua 2 kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 779}, {"id": 46, "excelRow": 50, "dateDisp": "30/01/2026", "dateIso": "2026-01-30", "content": "Thế Anh ủng hộ quỹ tổ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1079}, {"id": 47, "excelRow": 51, "dateDisp": "13/02/2026", "dateIso": "2026-02-13", "content": "Quà tết cho Hải", "thu": 0, "chi": 300, "note": "", "excelBalance": 779}, {"id": 48, "excelRow": 52, "dateDisp": "15/02/2021", "dateIso": "2021-02-15", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1079}, {"id": 49, "excelRow": 53, "dateDisp": "26/02/2026", "dateIso": "2026-02-26", "content": "tiền lộc", "thu": 50, "chi": 0, "note": "", "excelBalance": 1129}, {"id": 50, "excelRow": 54, "dateDisp": "03/03/2026", "dateIso": "2026-03-03", "content": "mua dầu gội, kem đánh răng, xà phòng tắm", "thu": 0, "chi": 223, "note": "", "excelBalance": 906}, {"id": 51, "excelRow": 55, "dateDisp": "23/03/2026", "dateIso": "2026-03-23", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 506}, {"id": 52, "excelRow": 56, "dateDisp": "23/03/2026", "dateIso": "2026-03-23", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 500, "chi": 0, "note": "", "excelBalance": 1006}, {"id": 53, "excelRow": 57, "dateDisp": "24/03/2026", "dateIso": "2026-03-24", "content": "Mr Long ủng hộ quỹ tổ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1306}, {"id": 54, "excelRow": 58, "dateDisp": "04/12/2026", "dateIso": "2026-12-04", "content": "mua 03kg xà phòng giặt", "thu": 0, "chi": 115, "note": "", "excelBalance": 1191}, {"id": 55, "excelRow": 59, "dateDisp": "30/05/2026", "dateIso": "2026-05-30", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 791}, {"id": 56, "excelRow": 60, "dateDisp": "30/05/2026", "dateIso": "2026-05-30", "content": "mua xà phòng,kem đánh răng, dầu gội", "thu": 0, "chi": 289, "note": "", "excelBalance": 502}, {"id": 57, "excelRow": 61, "dateDisp": "23/06/2024", "dateIso": "2024-06-23", "content": "Nam ủng hộ quỹ 500k ", "thu": 500, "chi": 0, "note": "", "excelBalance": 1002}, {"id": 58, "excelRow": 62, "dateDisp": "08/04/2026", "dateIso": "2026-04-08", "content": "mua 2kg chè + 2kg xà phòng 126,00", "thu": 0, "chi": 526, "note": "", "excelBalance": 476}, {"id": 59, "excelRow": 63, "dateDisp": "28/08/2026", "dateIso": "2026-08-28", "content": "Thế Anh ủng hỗ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 776}, {"id": 60, "excelRow": 64, "dateDisp": "30/08/2026", "dateIso": "2026-08-30", "content": "mua kem đánh răng, dầu gội, xà phòng tắm", "thu": 0, "chi": 343, "note": "", "excelBalance": 433}, {"id": 61, "excelRow": 65, "dateDisp": "10/09/2026", "dateIso": "2026-09-10", "content": "Mua 1kg chè", "thu": 0, "chi": 200, "note": "", "excelBalance": 233}, {"id": 62, "excelRow": 66, "dateDisp": "25/10/5026", "dateIso": "", "content": "mr Thế Anh ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 533}, {"id": 63, "excelRow": 67, "dateDisp": "11/08/2026", "dateIso": "2026-08-11", "content": "mua kem đánh răng, xà phòng giặt", "thu": 0, "chi": 133, "note": "", "excelBalance": 400}, {"id": 64, "excelRow": 68, "dateDisp": "11/10/2026", "dateIso": "2026-10-11", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 0}, {"id": 65, "excelRow": 69, "dateDisp": "27/11/2026", "dateIso": "2026-11-27", "content": "mr Long ủng hộ quỹ tổ", "thu": 200, "chi": 0, "note": "", "excelBalance": 200}];
+    const BOOK1_INITIAL_RECORDS = [
+      {"id": 1, "excelRow": 5, "dateDisp": "27/06/2023", "dateIso": "2023-06-27", "content": "Mua dầu gội +xà bông thơm + giặt + kem đánh răng ", "thu": 0, "chi": 485, "note": "Huyến bàn giao cho Nam", "excelBalance": 1245},
+      {"id": 2, "excelRow": 6, "dateDisp": "17/08/2023", "dateIso": "2023-08-17", "content": "Mua chè 2 kg", "thu": 0, "chi": 400, "note": "", "excelBalance": 845},
+      {"id": 3, "excelRow": 7, "dateDisp": "24/08/2023", "dateIso": "2023-08-24", "content": "Mua dầu gội +xà bông thơm + giặt + kem đánh răng ", "thu": 504, "chi": 504, "note": "Thế Anh ủng hộ quỹ", "excelBalance": 845},
+      {"id": 4, "excelRow": 8, "dateDisp": "20/10/2023", "dateIso": "2023-10-20", "content": "Quà 20/10 cho Hải tạp vụ", "thu": 0, "chi": 200, "note": "", "excelBalance": 645},
+      {"id": 5, "excelRow": 9, "dateDisp": "11/02/2023", "dateIso": "2023-02-11", "content": "Anh Long ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 945},
+      {"id": 6, "excelRow": 10, "dateDisp": "13/11/2023", "dateIso": "2023-11-13", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 545},
+      {"id": 7, "excelRow": 11, "dateDisp": "15/11/2023", "dateIso": "2023-11-15", "content": "Mua dầu gội +xà bông thơm +  kem đánh răng ", "thu": 0, "chi": 270, "note": "", "excelBalance": 275},
+      {"id": 8, "excelRow": 12, "dateDisp": "31/01/2024", "dateIso": "2024-01-31", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": -125},
+      {"id": 9, "excelRow": 13, "dateDisp": "02/07/2024", "dateIso": "2024-07-02", "content": "Mừng tuổi Hải", "thu": 0, "chi": 200, "note": "", "excelBalance": -325},
+      {"id": 10, "excelRow": 14, "dateDisp": "02/07/2024", "dateIso": "2024-07-02", "content": "Thu quỹ", "thu": 1000, "chi": 0, "note": "", "excelBalance": 675},
+      {"id": 11, "excelRow": 15, "dateDisp": "25/03/2024", "dateIso": "2024-03-25", "content": "mua xà bông thơm + kem đánh răng", "thu": 0, "chi": 60, "note": "", "excelBalance": 615},
+      {"id": 12, "excelRow": 16, "dateDisp": "04/08/2024", "dateIso": "2024-08-04", "content": "Mua dầu gội đầu", "thu": 0, "chi": 155, "note": "", "excelBalance": 460},
+      {"id": 13, "excelRow": 17, "dateDisp": "14/04/2024", "dateIso": "2024-04-14", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 60},
+      {"id": 14, "excelRow": 18, "dateDisp": "24/04/2024", "dateIso": "2024-04-24", "content": "Thế Anh ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 360},
+      {"id": 15, "excelRow": 19, "dateDisp": "24/04/2024", "dateIso": "2024-04-24", "content": "mua vợt muỗi + xà bông thơm", "thu": 0, "chi": 160, "note": "", "excelBalance": 200},
+      {"id": 16, "excelRow": 20, "dateDisp": "05/04/2024", "dateIso": "2024-04-05", "content": "a Long ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 500},
+      {"id": 17, "excelRow": 21, "dateDisp": "05/04/2024", "dateIso": "2024-04-05", "content": "Thu quỹ tổ ", "thu": 1400, "chi": 0, "note": "7 người *200k", "excelBalance": 1900},
+      {"id": 18, "excelRow": 22, "dateDisp": "27/05/2024", "dateIso": "2024-05-27", "content": "Nam ủng hộ quỹ 500k ", "thu": 500, "chi": 0, "note": "", "excelBalance": 2400},
+      {"id": 19, "excelRow": 23, "dateDisp": "07/04/2024", "dateIso": "2024-04-07", "content": "mr Sơn ủng hộ quỹ tổ 500k", "thu": 500, "chi": 0, "note": "", "excelBalance": 2900},
+      {"id": 20, "excelRow": 24, "dateDisp": "25/07/2024", "dateIso": "2024-07-25", "content": "Mr Thế Anh ủng hộ quỹ 340k (mua đồ)", "thu": 340, "chi": 340, "note": "", "excelBalance": 2900},
+      {"id": 21, "excelRow": 25, "dateDisp": "31/07/2024", "dateIso": "2024-07-31", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 2500},
+      {"id": 22, "excelRow": 26, "dateDisp": "26/08/2024", "dateIso": "2024-08-26", "content": "mr Bảo ủng hộ quỹ", "thu": 500, "chi": 0, "note": "", "excelBalance": 3000},
+      {"id": 23, "excelRow": 27, "dateDisp": "24/09/2024", "dateIso": "2024-09-24", "content": "Thế Anh mua 01 bánh xà bông", "thu": 0, "chi": 45, "note": "", "excelBalance": 2955},
+      {"id": 24, "excelRow": 28, "dateDisp": "29/09/2024", "dateIso": "2024-09-29", "content": "mua xà bông thơm + kem đánh răng + Dầu gội", "thu": 0, "chi": 506, "note": "", "excelBalance": 2449},
+      {"id": 25, "excelRow": 29, "dateDisp": "18/10/2024", "dateIso": "2024-10-18", "content": "Mua quà 20/10 cho Hải tạp vụ", "thu": 0, "chi": 200, "note": "", "excelBalance": 2249},
+      {"id": 26, "excelRow": 30, "dateDisp": "11/04/2024", "dateIso": "2024-04-11", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 1849},
+      {"id": 27, "excelRow": 31, "dateDisp": "12/12/2024", "dateIso": "2024-12-12", "content": "mua xà phòng giặt", "thu": 0, "chi": 120, "note": "", "excelBalance": 1729},
+      {"id": 28, "excelRow": 32, "dateDisp": "19/12/2024", "dateIso": "2024-12-19", "content": "bán dầu nhớt thải", "thu": 500, "chi": 0, "note": "", "excelBalance": 2229},
+      {"id": 29, "excelRow": 33, "dateDisp": "25/12/2024", "dateIso": "2024-12-25", "content": "Mr Long ủng hộ quỹ tổ", "thu": 500, "chi": 0, "note": "", "excelBalance": 2729},
+      {"id": 30, "excelRow": 34, "dateDisp": "26/12/2024", "dateIso": "2024-12-26", "content": "Mua 2 kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 2329},
+      {"id": 31, "excelRow": 35, "dateDisp": "02/04/2025", "dateIso": "2025-04-02", "content": "tiền lễ", "thu": 50, "chi": 0, "note": "", "excelBalance": 2379},
+      {"id": 32, "excelRow": 36, "dateDisp": "02/04/2025", "dateIso": "2025-04-02", "content": "lì xì Hải TV", "thu": 0, "chi": 200, "note": "", "excelBalance": 2179},
+      {"id": 33, "excelRow": 37, "dateDisp": "02/12/2025", "dateIso": "2025-12-02", "content": "mua giá để bình nước", "thu": 0, "chi": 147, "note": "", "excelBalance": 2032},
+      {"id": 34, "excelRow": 38, "dateDisp": "27/03/2025", "dateIso": "2025-03-27", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 200, "chi": 0, "note": "", "excelBalance": 2232},
+      {"id": 35, "excelRow": 39, "dateDisp": "04/01/2025", "dateIso": "2025-01-04", "content": "mr Thế Anh ủng hộ quỹ tổ ", "thu": 200, "chi": 0, "note": "", "excelBalance": 2432},
+      {"id": 36, "excelRow": 40, "dateDisp": "04/05/2025", "dateIso": "2025-05-04", "content": "mua vợt muỗi ", "thu": 0, "chi": 110, "note": "", "excelBalance": 2322},
+      {"id": 37, "excelRow": 41, "dateDisp": "17/04/2025", "dateIso": "2025-04-17", "content": "mua 02 dầu gội + 10 xà phòng tắm + 02 kem đánh răng", "thu": 0, "chi": 525, "note": "", "excelBalance": 1797},
+      {"id": 38, "excelRow": 42, "dateDisp": "23/04/2025", "dateIso": "2025-04-23", "content": "mr Bảo ủng hộ quỹ", "thu": 200, "chi": 0, "note": "", "excelBalance": 1997},
+      {"id": 39, "excelRow": 43, "dateDisp": "05/12/2025", "dateIso": "2025-12-05", "content": "mua xà phòng giặt", "thu": 0, "chi": 115, "note": "", "excelBalance": 1882},
+      {"id": 40, "excelRow": 44, "dateDisp": "14/07/2025", "dateIso": "2025-07-14", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 1482},
+      {"id": 41, "excelRow": 45, "dateDisp": "28/07/2025", "dateIso": "2025-07-28", "content": "mrThế Anh ủng hộ quỹ tổ", "thu": 200, "chi": 0, "note": "", "excelBalance": 1682},
+      {"id": 42, "excelRow": 46, "dateDisp": "20/09/2025", "dateIso": "2025-09-20", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 1282},
+      {"id": 43, "excelRow": 47, "dateDisp": "25/09/2025", "dateIso": "2025-09-25", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1582},
+      {"id": 44, "excelRow": 48, "dateDisp": "11/12/2025", "dateIso": "2025-12-11", "content": "mua 01 lọ dầu gội + 06 xà phòng tắm+ 01 kem đánh răng+ 03kg omo", "thu": 0, "chi": 403, "note": "", "excelBalance": 1179},
+      {"id": 45, "excelRow": 49, "dateDisp": "21/12/2025", "dateIso": "2025-12-21", "content": "mua 2 kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 779},
+      {"id": 46, "excelRow": 50, "dateDisp": "30/01/2026", "dateIso": "2026-01-30", "content": "Thế Anh ủng hộ quỹ tổ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1079},
+      {"id": 47, "excelRow": 51, "dateDisp": "13/02/2026", "dateIso": "2026-02-13", "content": "Quà tết cho Hải", "thu": 0, "chi": 300, "note": "", "excelBalance": 779},
+      {"id": 48, "excelRow": 52, "dateDisp": "15/02/2021", "dateIso": "2021-02-15", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1079},
+      {"id": 49, "excelRow": 53, "dateDisp": "26/02/2026", "dateIso": "2026-02-26", "content": "tiền lộc", "thu": 50, "chi": 0, "note": "", "excelBalance": 1129},
+      {"id": 50, "excelRow": 54, "dateDisp": "03/03/2026", "dateIso": "2026-03-03", "content": "mua dầu gội, kem đánh răng, xà phòng tắm", "thu": 0, "chi": 223, "note": "", "excelBalance": 906},
+      {"id": 51, "excelRow": 55, "dateDisp": "23/03/2026", "dateIso": "2026-03-23", "content": "Mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 506},
+      {"id": 52, "excelRow": 56, "dateDisp": "23/03/2026", "dateIso": "2026-03-23", "content": "mr Sơn ủng hộ quỹ tổ ", "thu": 500, "chi": 0, "note": "", "excelBalance": 1006},
+      {"id": 53, "excelRow": 57, "dateDisp": "24/03/2026", "dateIso": "2026-03-24", "content": "Mr Long ủng hộ quỹ tổ", "thu": 300, "chi": 0, "note": "", "excelBalance": 1306},
+      {"id": 54, "excelRow": 58, "dateDisp": "04/12/2026", "dateIso": "2026-12-04", "content": "mua 03kg xà phòng giặt", "thu": 0, "chi": 115, "note": "", "excelBalance": 1191},
+      {"id": 55, "excelRow": 59, "dateDisp": "30/05/2026", "dateIso": "2026-05-30", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 791},
+      {"id": 56, "excelRow": 60, "dateDisp": "30/05/2026", "dateIso": "2026-05-30", "content": "mua xà phòng,kem đánh răng, dầu gội", "thu": 0, "chi": 289, "note": "", "excelBalance": 502},
+      {"id": 57, "excelRow": 61, "dateDisp": "23/06/2024", "dateIso": "2024-06-23", "content": "Nam ủng hộ quỹ 500k ", "thu": 500, "chi": 0, "note": "", "excelBalance": 1002},
+      {"id": 58, "excelRow": 62, "dateDisp": "08/04/2026", "dateIso": "2026-04-08", "content": "mua 2kg chè + 2kg xà phòng 126,00", "thu": 0, "chi": 526, "note": "", "excelBalance": 476},
+      {"id": 59, "excelRow": 63, "dateDisp": "28/08/2026", "dateIso": "2026-08-28", "content": "Thế Anh ủng hỗ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 776},
+      {"id": 60, "excelRow": 64, "dateDisp": "30/08/2026", "dateIso": "2026-08-30", "content": "mua kem đánh răng, dầu gội, xà phòng tắm", "thu": 0, "chi": 343, "note": "", "excelBalance": 433},
+      {"id": 61, "excelRow": 65, "dateDisp": "10/09/2026", "dateIso": "2026-09-10", "content": "Mua 1kg chè", "thu": 0, "chi": 200, "note": "", "excelBalance": 233},
+      {"id": 62, "excelRow": 66, "dateDisp": "25/10/5026", "dateIso": "", "content": "mr Thế Anh ủng hộ quỹ", "thu": 300, "chi": 0, "note": "", "excelBalance": 533},
+      {"id": 63, "excelRow": 67, "dateDisp": "11/08/2026", "dateIso": "2026-08-11", "content": "mua kem đánh răng, xà phòng giặt", "thu": 0, "chi": 133, "note": "", "excelBalance": 400},
+      {"id": 64, "excelRow": 68, "dateDisp": "11/10/2026", "dateIso": "2026-10-11", "content": "mua 2kg chè", "thu": 0, "chi": 400, "note": "", "excelBalance": 0},
+      {"id": 65, "excelRow": 69, "dateDisp": "27/11/2026", "dateIso": "2026-11-27", "content": "mr Long ủng hộ quỹ tổ", "thu": 200, "chi": 0, "note": "", "excelBalance": 200}
+    ];
 
-    const STORAGE_KEY_STATE = 'so_thu_chi_que_duong_v1_state';
-    const STORAGE_KEY_PASS = 'so_thu_chi_que_duong_v1_admin_pass';
     const DEFAULT_ADMIN_PASS = 'queduong2026';
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'so-thu-chi-que-duong';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let isOnlineReady = false;
+    const EMBEDDED_ONLINE_CONFIG = {
+      apiKey: "AIzaSyDN9VTSsgljcqwKk_GuerYEjqU3ra0ODSM",
+      authDomain: "quytonguon.firebaseapp.com",
+      projectId: "quytonguon",
+      storageBucket: "quytonguon.firebasestorage.app",
+      messagingSenderId: "132374030930",
+      appId: "1:132374030930:web:5e78948344fbf2e55b0d8b"
+    };
+    const EMBEDDED_BOOK_CODE = 'so-thu-chi-que-duong';
 
     let isAdmin = false;
     let unitFullVnd = false;
     let chartVisible = true;
     let chartInstance = null;
+    let onlineSaveHandler = null;
 
     let appState = {
       openingBalance: BOOK1_OPENING_BALANCE,
       records: JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS)),
       sourceName: 'Book1.xlsx (Sheet1)',
+      adminPass: DEFAULT_ADMIN_PASS,
       updatedAt: ''
     };
 
-    function getStoredPassword() {
-      return localStorage.getItem(STORAGE_KEY_PASS) || DEFAULT_ADMIN_PASS;
-    }
-
-    function saveStateLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
-      } catch (e) {
-        console.warn('Không thể lưu vào localStorage:', e);
-      }
-    }
-
-    function loadStateLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_STATE);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.records)) {
-            appState = {
-              openingBalance: typeof parsed.openingBalance === 'number' ? parsed.openingBalance : BOOK1_OPENING_BALANCE,
-              records: parsed.records,
-              sourceName: parsed.sourceName || 'Book1.xlsx (Sheet1)',
-              updatedAt: parsed.updatedAt || ''
-            };
-          }
-        }
-      } catch (e) {
-        console.warn('Lỗi đọc dữ liệu lưu trữ:', e);
-      }
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      const txt = document.getElementById('toastMessage');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.className = `fixed bottom-4 right-4 z-50 max-w-xs sm:max-w-sm text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border no-print ${
+        isError ? 'bg-rose-700 border-rose-500' : 'bg-slate-900 border-white/15'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
     }
 
     function setSyncBadge(mode, text) {
@@ -599,7 +646,7 @@
       label.textContent = text;
       dot.className = 'w-2 h-2 rounded-full ' + (
         mode === 'live' ? 'bg-emerald-400' :
-        mode === 'saving' ? 'bg-amber-300 animate-ping' :
+        mode === 'saving' ? 'bg-amber-300' :
         'bg-rose-400'
       );
     }
@@ -611,123 +658,15 @@
       return `Cập nhật lúc ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ngày ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     }
 
-    function getLedgerDocRef() {
-      if (!db) return null;
-      return doc(db, 'artifacts', appId, 'public', 'data', 'ledger_que_duong', 'main_book');
-    }
-
-    async function persistStateOnline(customToast = '') {
-      appState.updatedAt = new Date().toISOString();
-      saveStateLocal();
-
-      if (!db || !currentUser || !isOnlineReady) {
-        if (customToast) showToast(`${customToast} (Đã lưu tạm trên máy)`);
-        return true;
-      }
-
-      try {
-        setSyncBadge('saving', 'Đang lưu trực tuyến...');
-        const ref = getLedgerDocRef();
-        await setDoc(ref, {
-          openingBalance: Number(appState.openingBalance) || 0,
-          records: appState.records,
-          sourceName: appState.sourceName || 'Book1.xlsx (Sheet1)',
-          updatedAt: appState.updatedAt,
-          updatedBy: currentUser.uid
-        });
-        setSyncBadge('live', 'Đã đồng bộ trực tuyến');
-        if (customToast) showToast(customToast);
-        return true;
-      } catch (err) {
-        console.error('Lỗi lưu trực tuyến:', err);
-        setSyncBadge('error', 'Lỗi lưu trực tuyến');
-        showToast('Lưu trực tuyến gặp lỗi, đã giữ bản lưu trên máy.', true);
-        return false;
-      }
-    }
-
-    async function initOnlineSync() {
-      if (!firebaseConfig || !firebaseConfig.apiKey) {
-        setSyncBadge('live', 'Sẵn sàng trên trình duyệt');
-        return;
-      }
-
-      try {
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (initialAuthToken) {
-          await signInWithCustomToken(auth, initialAuthToken);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
-
-        const ref = getLedgerDocRef();
-        onSnapshot(
-          ref,
-          async (snap) => {
-            if (snap.exists()) {
-              const data = snap.data();
-              if (data && Array.isArray(data.records)) {
-                appState = {
-                  openingBalance: typeof data.openingBalance === 'number' ? data.openingBalance : BOOK1_OPENING_BALANCE,
-                  records: data.records,
-                  sourceName: data.sourceName || 'Book1.xlsx (Sheet1)',
-                  updatedAt: data.updatedAt || ''
-                };
-                saveStateLocal();
-              }
-              isOnlineReady = true;
-              setSyncBadge('live', 'Đã đồng bộ trực tuyến');
-              renderAll();
-            } else {
-              isOnlineReady = true;
-              await setDoc(ref, {
-                openingBalance: appState.openingBalance,
-                records: appState.records,
-                sourceName: appState.sourceName,
-                updatedAt: new Date().toISOString(),
-                updatedBy: currentUser.uid
-              });
-              setSyncBadge('live', 'Đã đồng bộ trực tuyến');
-              renderAll();
-            }
-          },
-          (err) => {
-            console.error('Lỗi đồng bộ trực tuyến:', err);
-            setSyncBadge('error', 'Mất kết nối trực tuyến');
-          }
-        );
-      } catch (err) {
-        console.error('Lỗi khởi tạo trực tuyến:', err);
-        setSyncBadge('error', 'Lỗi kết nối trực tuyến');
-      }
-    }
-
-    function showToast(msg, isError = false) {
-      const box = document.getElementById('toastBox');
-      const txt = document.getElementById('toastMessage');
-      txt.textContent = msg;
-      box.className = `fixed bottom-4 right-4 z-50 max-w-xs sm:max-w-sm text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border no-print ${
-        isError ? 'bg-rose-700 border-rose-500' : 'bg-slate-900 border-white/15'
-      }`;
-      box.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        box.classList.add('hidden');
-      }, 3000);
-    }
-
     function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
-    window.closeModal = closeModal;
 
     function formatNumberVi(num) {
       const n = Number(num) || 0;
@@ -755,7 +694,6 @@
         : 'Đơn vị tính: Nghìn đồng (000đ)';
       renderAll();
     }
-    window.toggleUnitMode = toggleUnitMode;
 
     function toggleChartSection() {
       chartVisible = !chartVisible;
@@ -770,7 +708,6 @@
         btn.textContent = 'Hiện biểu đồ';
       }
     }
-    window.toggleChartSection = toggleChartSection;
 
     function handleAuthButton() {
       if (isAdmin) {
@@ -782,15 +719,18 @@
         document.getElementById('adminPasswordInput').value = '';
         document.getElementById('loginErrorMsg').classList.add('hidden');
         openModal('loginModal');
-        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 80);
+        setTimeout(() => {
+          const inp = document.getElementById('adminPasswordInput');
+          if (inp) inp.focus();
+        }, 80);
       }
     }
-    window.handleAuthButton = handleAuthButton;
 
     function submitAdminLogin(e) {
       e.preventDefault();
       const inputPass = document.getElementById('adminPasswordInput').value;
-      if (inputPass === getStoredPassword()) {
+      const activePass = appState.adminPass || DEFAULT_ADMIN_PASS;
+      if (inputPass === activePass) {
         isAdmin = true;
         closeModal('loginModal');
         updateAuthUI();
@@ -800,24 +740,28 @@
         document.getElementById('loginErrorMsg').classList.remove('hidden');
       }
     }
-    window.submitAdminLogin = submitAdminLogin;
 
     function openChangePasswordModal() {
       if (!isAdmin) return;
       document.getElementById('newAdminPasswordInput').value = '';
       openModal('changePasswordModal');
     }
-    window.openChangePasswordModal = openChangePasswordModal;
 
-    function saveNewPassword(e) {
+    async function saveNewPassword(e) {
       e.preventDefault();
+      if (!isAdmin) return;
       const p = document.getElementById('newAdminPasswordInput').value.trim();
       if (p.length < 4) return;
-      localStorage.setItem(STORAGE_KEY_PASS, p);
+      const oldPass = appState.adminPass;
+      appState.adminPass = p;
       closeModal('changePasswordModal');
-      showToast('Đã cập nhật mật khẩu Quản trị mới.');
+      if (typeof onlineSaveHandler === 'function') {
+        const ok = await onlineSaveHandler('Đã cập nhật mật khẩu Quản trị trực tuyến.');
+        if (!ok) appState.adminPass = oldPass;
+      } else {
+        showToast('Đã cập nhật mật khẩu trên phiên hiện tại.');
+      }
     }
-    window.saveNewPassword = saveNewPassword;
 
     function updateAuthUI() {
       const badge = document.getElementById('roleBadge');
@@ -901,6 +845,7 @@
 
     function populateYearFilter() {
       const select = document.getElementById('yearFilter');
+      if (!select) return;
       const currentVal = select.value;
       const years = new Set();
       appState.records.forEach(r => {
@@ -927,7 +872,6 @@
       document.getElementById('monthFilter').value = 'ALL';
       renderAll();
     }
-    window.clearFilters = clearFilters;
 
     function getFilteredRows(allRows) {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
@@ -1008,7 +952,6 @@
       renderMobileCards(filteredRows);
       updateChart();
     }
-    window.renderAll = renderAll;
 
     function renderDesktopTable(rows, totalThuAll, totalChiAll, closingAll) {
       const tbody = document.getElementById('ledgerTableBody');
@@ -1149,7 +1092,6 @@
       document.getElementById('entryNote').value = '';
       openModal('entryModal');
     }
-    window.openEntryModal = openEntryModal;
 
     function openEditEntry(id) {
       if (!isAdmin) return;
@@ -1165,7 +1107,6 @@
       document.getElementById('entryNote').value = rec.note || '';
       openModal('entryModal');
     }
-    window.openEditEntry = openEditEntry;
 
     async function saveEntry(e) {
       e.preventDefault();
@@ -1185,6 +1126,9 @@
         return;
       }
 
+      const prevRecords = [...appState.records];
+      let toastMsg = '';
+
       if (editId) {
         const idx = appState.records.findIndex(r => String(r.id) === String(editId));
         if (idx !== -1) {
@@ -1198,9 +1142,7 @@
             note
           };
         }
-        closeModal('entryModal');
-        renderAll();
-        await persistStateOnline('Đã cập nhật bút toán trực tuyến.');
+        toastMsg = 'Đã cập nhật bút toán trực tuyến.';
       } else {
         const maxId = appState.records.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
         const newRec = {
@@ -1217,56 +1159,93 @@
         } else {
           appState.records.push(newRec);
         }
-        closeModal('entryModal');
-        renderAll();
-        await persistStateOnline('Đã thêm bút toán mới vào sổ trực tuyến.');
+        toastMsg = 'Đã thêm bút toán mới và lưu trực tuyến.';
+      }
+
+      closeModal('entryModal');
+      renderAll();
+
+      if (typeof onlineSaveHandler === 'function') {
+        const ok = await onlineSaveHandler(toastMsg);
+        if (!ok) {
+          appState.records = prevRecords;
+          renderAll();
+        }
+      } else {
+        showToast(toastMsg);
       }
     }
-    window.saveEntry = saveEntry;
 
     async function deleteEntry(id) {
       if (!isAdmin) return;
       const rec = appState.records.find(r => r.id === id);
       const label = rec ? `"${rec.content}"` : `bút toán #${id}`;
-      if (!confirm(`Xác nhận xóa ${label}? Số dư các dòng sau sẽ tự tính lại.`)) return;
+      const prevRecords = [...appState.records];
       appState.records = appState.records.filter(r => r.id !== id);
       renderAll();
-      await persistStateOnline('Đã xóa bút toán và lưu trực tuyến.');
+
+      if (typeof onlineSaveHandler === 'function') {
+        const ok = await onlineSaveHandler(`Đã xóa ${label} và lưu trực tuyến.`);
+        if (!ok) {
+          appState.records = prevRecords;
+          renderAll();
+        }
+      } else {
+        showToast(`Đã xóa ${label}.`);
+      }
     }
-    window.deleteEntry = deleteEntry;
 
     function openOpeningModal() {
       if (!isAdmin) return;
       document.getElementById('openingBalanceInput').value = appState.openingBalance;
       openModal('openingModal');
     }
-    window.openOpeningModal = openOpeningModal;
 
     async function saveOpeningBalance(e) {
       e.preventDefault();
       if (!isAdmin) return;
       const val = Number(document.getElementById('openingBalanceInput').value);
       if (isNaN(val)) return;
+      const oldVal = appState.openingBalance;
       appState.openingBalance = val;
       closeModal('openingModal');
       renderAll();
-      await persistStateOnline('Đã cập nhật tồn đầu kỳ trực tuyến.');
+
+      if (typeof onlineSaveHandler === 'function') {
+        const ok = await onlineSaveHandler('Đã cập nhật tồn đầu kỳ trực tuyến.');
+        if (!ok) {
+          appState.openingBalance = oldVal;
+          renderAll();
+        }
+      } else {
+        showToast('Đã cập nhật tồn đầu kỳ.');
+      }
     }
-    window.saveOpeningBalance = saveOpeningBalance;
 
     async function resetToOriginalBook1() {
       if (!isAdmin) return;
-      if (!confirm('Khôi phục toàn bộ dữ liệu gốc từ file Book1.xlsx (65 bút toán, tồn đầu kỳ 1.730 000đ)?')) return;
-      appState = {
-        openingBalance: BOOK1_OPENING_BALANCE,
-        records: JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS)),
-        sourceName: 'Book1.xlsx (Sheet1)',
-        updatedAt: new Date().toISOString()
+      const prevState = {
+        openingBalance: appState.openingBalance,
+        records: [...appState.records],
+        sourceName: appState.sourceName
       };
+      appState.openingBalance = BOOK1_OPENING_BALANCE;
+      appState.records = JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS));
+      appState.sourceName = 'Book1.xlsx (Sheet1)';
       clearFilters();
-      await persistStateOnline('Đã khôi phục nguyên bản dữ liệu Book1.xlsx trực tuyến.');
+
+      if (typeof onlineSaveHandler === 'function') {
+        const ok = await onlineSaveHandler('Đã khôi phục nguyên bản Book1.xlsx trực tuyến.');
+        if (!ok) {
+          appState.openingBalance = prevState.openingBalance;
+          appState.records = prevState.records;
+          appState.sourceName = prevState.sourceName;
+          renderAll();
+        }
+      } else {
+        showToast('Đã khôi phục nguyên bản dữ liệu Book1.xlsx.');
+      }
     }
-    window.resetToOriginalBook1 = resetToOriginalBook1;
 
     function triggerExcelImport() {
       if (!isAdmin) return;
@@ -1274,7 +1253,6 @@
       inp.value = '';
       inp.click();
     }
-    window.triggerExcelImport = triggerExcelImport;
 
     function parseExcelCellDate(val) {
       if (val === null || val === undefined || val === '') return '';
@@ -1313,6 +1291,11 @@
       if (!isAdmin) return;
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Thư viện đọc Excel chưa tải xong, vui lòng thử lại.', true);
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = async function (e) {
@@ -1379,10 +1362,22 @@
             return;
           }
 
+          const prevRecords = [...appState.records];
+          const prevSource = appState.sourceName;
           appState.records = imported;
           appState.sourceName = `${file.name} (${sheetName})`;
           clearFilters();
-          await persistStateOnline(`Đã nạp ${imported.length} bút toán từ ${file.name} và lưu trực tuyến.`);
+
+          if (typeof onlineSaveHandler === 'function') {
+            const ok = await onlineSaveHandler(`Đã nạp ${imported.length} bút toán từ ${file.name} và lưu trực tuyến.`);
+            if (!ok) {
+              appState.records = prevRecords;
+              appState.sourceName = prevSource;
+              renderAll();
+            }
+          } else {
+            showToast(`Đã nạp ${imported.length} bút toán từ ${file.name}.`);
+          }
         } catch (err) {
           console.error(err);
           showToast('Lỗi khi đọc file Excel. Hãy kiểm tra định dạng tệp.', true);
@@ -1390,9 +1385,12 @@
       };
       reader.readAsArrayBuffer(file);
     }
-    window.handleExcelFileSelected = handleExcelFileSelected;
 
     function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Thư viện xuất Excel chưa tải xong, vui lòng thử lại.', true);
+        return;
+      }
       const rows = computeLedgerWithBalances();
       const wsData = [
         ['', 'SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG', '', '', '', '', ''],
@@ -1427,10 +1425,9 @@
       XLSX.writeFile(wb, 'So_Thu_Chi_To_Nguon_Que_Duong.xlsx');
       showToast('Đã xuất file Excel (.xlsx).');
     }
-    window.exportToExcel = exportToExcel;
 
     function updateChart() {
-      if (!chartVisible) return;
+      if (!chartVisible || typeof Chart === 'undefined') return;
       const canvas = document.getElementById('thuChiChart');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -1506,10 +1503,100 @@
       });
     }
 
-    loadStateLocal();
+    // Khởi tạo giao diện ngay lập tức để mọi nút bấm và dữ liệu gốc hiển thị không bị chờ mạng
     updateAuthUI();
     renderAll();
-    initOnlineSync();
+  </script>
+
+  <!-- ONLINE SYNC MODULE (NON-BLOCKING) -->
+  <script type="module">
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+      const { getAuth, signInAnonymously, signInWithCustomToken } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+      const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+
+      const appId = typeof __app_id !== 'undefined' ? __app_id : EMBEDDED_BOOK_CODE;
+      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : EMBEDDED_ONLINE_CONFIG;
+      const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+      if (!firebaseConfig || !firebaseConfig.apiKey) {
+        setSyncBadge('error', 'Chưa cấu hình lưu trữ trực tuyến');
+      } else {
+        setSyncBadge('saving', 'Đang kết nối trực tuyến...');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (initialAuthToken) {
+          await signInWithCustomToken(auth, initialAuthToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const currentUser = auth.currentUser;
+        const ledgerRef = doc(db, 'artifacts', appId, 'public', 'data', 'ledger_que_duong', 'main_book');
+
+        onlineSaveHandler = async function (customToast = '') {
+          try {
+            setSyncBadge('saving', 'Đang lưu trực tuyến...');
+            appState.updatedAt = new Date().toISOString();
+            await setDoc(ledgerRef, {
+              openingBalance: Number(appState.openingBalance) || 0,
+              records: appState.records,
+              sourceName: appState.sourceName || 'Book1.xlsx (Sheet1)',
+              adminPass: appState.adminPass || DEFAULT_ADMIN_PASS,
+              updatedAt: appState.updatedAt,
+              updatedBy: currentUser ? currentUser.uid : 'anonymous'
+            });
+            setSyncBadge('live', 'Đã đồng bộ trực tuyến');
+            if (customToast) showToast(customToast);
+            return true;
+          } catch (err) {
+            console.error('Lỗi lưu trực tuyến:', err);
+            setSyncBadge('error', 'Lỗi lưu trực tuyến');
+            showToast('Không thể lưu lên máy chủ trực tuyến. Kiểm tra kết nối mạng hoặc quyền Firestore.', true);
+            return false;
+          }
+        };
+
+        onSnapshot(
+          ledgerRef,
+          async (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && Array.isArray(data.records)) {
+                appState = {
+                  openingBalance: typeof data.openingBalance === 'number' ? data.openingBalance : BOOK1_OPENING_BALANCE,
+                  records: data.records,
+                  sourceName: data.sourceName || 'Book1.xlsx (Sheet1)',
+                  adminPass: data.adminPass || DEFAULT_ADMIN_PASS,
+                  updatedAt: data.updatedAt || ''
+                };
+                renderAll();
+              }
+              setSyncBadge('live', 'Đã đồng bộ trực tuyến');
+            } else {
+              await setDoc(ledgerRef, {
+                openingBalance: BOOK1_OPENING_BALANCE,
+                records: JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS)),
+                sourceName: 'Book1.xlsx (Sheet1)',
+                adminPass: DEFAULT_ADMIN_PASS,
+                updatedAt: new Date().toISOString(),
+                updatedBy: currentUser ? currentUser.uid : 'anonymous'
+              });
+              setSyncBadge('live', 'Đã đồng bộ trực tuyến');
+            }
+          },
+          (err) => {
+            console.error('Lỗi lắng nghe trực tuyến:', err);
+            setSyncBadge('error', 'Chế độ xem sổ gốc (lỗi kết nối)');
+          }
+        );
+      }
+    } catch (err) {
+      console.error('Lỗi tải module trực tuyến:', err);
+      setSyncBadge('error', 'Chưa kết nối trực tuyến');
+    }
   </script>
 </body>
 </html>
