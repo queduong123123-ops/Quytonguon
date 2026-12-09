@@ -809,6 +809,16 @@
           updatedBy: currentUser.uid
         });
         setSyncBadge('live', 'Đã đồng bộ trực tuyến');
+        if (customToast) showToast(customToast);
+        return true;
+      } catch (err) {
+        console.error('Lỗi lưu dữ liệu trực tuyến:', err);
+        setSyncBadge('error', 'Lỗi lưu trực tuyến');
+        showToast('Không thể lưu dữ liệu trực tuyến. Vui lòng kiểm tra kết nối mạng.', true);
+        return false;
+      }
+    }
+
     async function initOnlineSync(isReconnect = false) {
       if (!activeCloudConfig || !activeCloudConfig.apiKey) {
         setSyncBadge('error', 'Chưa cấu hình lưu trữ trực tuyến');
