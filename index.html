@@ -4,29 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" content="#ffffff">
-    <title>SỔ QUỸ TỔ NGUỒN QUẾ DƯƠNG</title>
-    <!-- Tải Tailwind CSS -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f294a">
+    <title>SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tải Font Be Vietnam Pro sắc nét cho tiếng Việt -->
+    <!-- Font Be Vietnam Pro sắc nét cho tiếng Việt -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-    <!-- Tải Lucide Icons -->
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Tải SheetJS (xlsx) để đọc và xuất file Excel (.xlsx, .xls, .csv) -->
+    <!-- Chart.js cho Biểu đồ Thu - Chi theo năm -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <!-- SheetJS (xlsx) để đọc và xuất file Excel -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <style>
         body {
             font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f4f6f9;
+            background-color: #f1f5f9;
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
             padding-bottom: env(safe-area-inset-bottom);
         }
 
-        /* Vùng an toàn cho iPhone tai thỏ / Dynamic Island */
         .safe-top {
             padding-top: env(safe-area-inset-top);
         }
@@ -34,313 +35,340 @@
             padding-bottom: calc(1rem + env(safe-area-inset-bottom));
         }
 
-        /* Ngăn chặn tự động phóng to trên Safari iOS khi focus input */
         @media screen and (max-width: 768px) {
             input, select, textarea {
                 font-size: 16px !important;
             }
         }
 
-        /* Tùy chỉnh thanh cuộn */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
         }
 
-        /* Hiệu ứng trượt Bottom Sheet mượt mà */
         @keyframes slideUpSheet {
             from { transform: translateY(100%); opacity: 0.7; }
             to { transform: translateY(0); opacity: 1; }
         }
         .animate-sheet {
-            animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: slideUpSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
+        /* Định dạng khi bấm nút In Sổ */
+        @media print {
+            header, #adminToolbar, #filterSection, #mobileFabGroup, .no-print {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+            }
+            .print-header {
+                display: block !important;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-slate-900">
 
-    <!-- Thanh điều hướng trên cùng (Hỗ trợ tai thỏ iOS) -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 safe-top shadow-2xs">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-            <!-- Logo & Tên Sổ Quỹ -->
-            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
-                    <i data-lucide="wallet" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+    <!-- Tiêu đề chỉ hiện khi in giấy -->
+    <div class="hidden print-header text-center py-4 border-b-2 border-slate-800 mb-4">
+        <h1 id="printFundTitle" class="text-xl font-extrabold uppercase">SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG</h1>
+        <p id="printSubtitle" class="text-xs text-slate-600 mt-1"></p>
+    </div>
+
+    <!-- HEADER NAVY ĐẬM SANG TRỌNG NHƯ BẢN GỐC -->
+    <header class="bg-gradient-to-r from-[#0b223f] via-[#12345d] to-[#0b223f] text-white sticky top-0 z-30 safe-top shadow-lg border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3 sm:py-3.5 space-y-2.5">
+            <!-- Hàng 1: Logo + Huy hiệu ĐƠN VỊ + Trạng thái chế độ + Tiêu đề đầy đủ -->
+            <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5 text-amber-300 shadow-inner">
+                    <i data-lucide="book-open" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </div>
-                <div class="min-w-0">
-                    <div class="flex items-center space-x-1.5">
-                        <h1 id="fundNameTitle" class="text-sm sm:text-xl font-extrabold text-slate-900 truncate tracking-tight">SỔ QUỸ TỔ NGUỒN QUẾ DƯƠNG</h1>
-                        <button id="btnEditFundName" title="Đổi tên Quỹ / Đổi mã PIN" class="hidden p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition shrink-0">
-                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span id="unitHeaderBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold tracking-wide bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                            ĐƠN VỊ: 000Đ
+                        </span>
+                        <span id="roleBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/10 text-emerald-300 border border-white/15">
+                            <span id="connectionDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse mr-1.5"></span>
+                            <span id="roleBadgeText">Chế độ: Chỉ xem</span>
+                        </span>
+                        <button id="btnEditFundName" title="Cài đặt tên sổ & mã PIN" class="hidden p-1 text-slate-300 hover:text-amber-300 rounded-lg transition">
+                            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
-                    <div class="flex items-center space-x-1.5 text-[11px] sm:text-xs text-slate-500">
-                        <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                        <span id="connectionStatus" class="truncate">Đang kết nối máy chủ...</span>
-                        <span id="lastSyncTime" class="hidden sm:inline text-slate-400"></span>
-                    </div>
+                    <h1 id="fundNameTitle" class="text-sm sm:text-lg font-extrabold tracking-tight text-white leading-snug">
+                        SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG
+                    </h1>
                 </div>
             </div>
 
-            <!-- Khu vực Nút chức năng & Phân quyền -->
-            <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-                <!-- Nút Làm mới dữ liệu tức thì (Dành cho các máy khác cập nhật ngay) -->
-                <button id="btnManualRefresh" type="button" title="Tải lại dữ liệu mới nhất từ máy chủ" class="inline-flex items-center justify-center p-2 sm:px-3 sm:py-2 border border-slate-200 shadow-2xs text-xs sm:text-sm font-medium rounded-xl text-slate-700 bg-white hover:bg-slate-50 active:scale-95 transition">
-                    <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600"></i>
-                    <span class="hidden lg:inline ml-1.5">Làm mới</span>
+            <!-- Hàng 2: Thanh nút bấm thao tác nhanh (Hiển thị 000đ | In | Xuất Excel | Làm mới | Đăng nhập Quản trị) -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+                <div class="flex items-center space-x-1.5 sm:space-x-2">
+                    <!-- Nút chuyển đổi Hiển thị: 000đ <-> Đầy đủ (VNĐ) -->
+                    <button type="button" id="btnToggleUnit" class="inline-flex items-center px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white active:scale-95 transition">
+                        <span class="text-slate-300 mr-1">Hiển thị:</span>
+                        <span id="unitToggleLabel" class="text-amber-300 font-bold">000đ</span>
+                    </button>
+
+                    <!-- Nút In sổ -->
+                    <button type="button" onclick="window.print()" title="In sổ quỹ" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white active:scale-95 transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Nút Xuất Excel -->
+                    <button type="button" id="btnExportExcel" title="Xuất file Excel" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold inline-flex items-center active:scale-95 transition">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-300 sm:mr-1.5"></i>
+                        <span class="hidden sm:inline">Xuất Excel</span>
+                    </button>
+
+                    <!-- Nút Làm mới đồng bộ -->
+                    <button type="button" id="btnManualRefresh" title="Làm mới dữ liệu" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white active:scale-95 transition">
+                        <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4 text-sky-300"></i>
+                    </button>
+                </div>
+
+                <!-- Nút Đăng nhập Quản trị màu vàng nổi bật -->
+                <button type="button" id="btnAdminLogin" class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-black/20 active:scale-95 transition shrink-0">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 mr-1.5"></i>
+                    <span>Đăng nhập Quản trị</span>
                 </button>
 
-                <!-- Nút Xuất Excel -->
-                <button id="btnExportExcel" title="Xuất báo cáo Excel (.xlsx)" class="inline-flex items-center justify-center p-2 sm:px-3.5 sm:py-2 border border-slate-200 shadow-2xs text-xs sm:text-sm font-medium rounded-xl text-slate-700 bg-white hover:bg-slate-50 active:scale-95 transition">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4 sm:mr-1.5 text-emerald-600"></i>
-                    <span class="hidden sm:inline">Xuất Excel</span>
-                </button>
-
-                <!-- Huy hiệu trạng thái quyền -->
-                <span id="roleBadge" class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200/80">
-                    <i data-lucide="eye" class="w-3.5 h-3.5 mr-1 text-slate-500"></i>
-                    <span>Chỉ xem</span>
-                </span>
-
-                <!-- Nút Mở khóa Quản trị -->
-                <button id="btnAdminLogin" class="inline-flex items-center px-3 sm:px-4 py-2 border border-transparent text-xs sm:text-sm font-semibold rounded-xl shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition">
-                    <i data-lucide="lock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5"></i>
-                    <span>Quản trị</span>
-                </button>
-
-                <!-- Nút Khóa lại (khi đang là Admin) -->
-                <button id="btnAdminLogout" class="hidden inline-flex items-center px-3 sm:px-4 py-2 border border-rose-200 text-xs sm:text-sm font-semibold rounded-xl text-rose-700 bg-rose-50 hover:bg-rose-100 active:scale-95 transition">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5"></i>
-                    <span class="hidden sm:inline">Thoát Admin</span>
-                    <span class="sm:hidden">Khóa</span>
+                <!-- Nút Thoát Admin -->
+                <button type="button" id="btnAdminLogout" class="hidden inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5 mr-1.5"></i>
+                    <span>Thoát Admin</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Nội dung chính -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6 pb-24 sm:pb-10">
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 pb-24 sm:pb-10">
 
-        <!-- Khu vực Thẻ Tổng Quan Tài Chính -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <!-- Thẻ Số Dư Hiện Tại (Nổi bật chính) -->
-            <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-5 sm:p-6 text-white shadow-lg shadow-indigo-950/15 relative overflow-hidden flex flex-col justify-between">
-                <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none"></div>
-                <div class="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
-
-                <div class="flex items-start justify-between relative z-10">
-                    <div>
-                        <p class="text-xs sm:text-sm font-medium text-indigo-200 uppercase tracking-wider">Số Dư Quỹ Còn Lại</p>
-                        <p id="totalBalance" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight mt-1.5 tabular-nums">0 ₫</p>
-                    </div>
-                    <div class="w-11 h-11 rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 flex items-center justify-center shrink-0">
-                        <i data-lucide="landmark" class="w-5 h-5 text-indigo-200"></i>
-                    </div>
+        <!-- 3 THẺ TỔNG QUAN TÀI CHÍNH (TỔNG THU | TỔNG CHI | SỐ DƯ QUỸ) -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- Tổng Thu -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Tổng Tiền Thu</p>
+                    <p id="totalIncome" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">+0</p>
+                    <p id="countIncome" class="text-[11px] text-slate-400 mt-0.5">0 khoản thu</p>
                 </div>
-
-                <!-- Thanh trực quan tỷ lệ Thu / Chi -->
-                <div class="mt-5 pt-4 border-t border-white/10 relative z-10">
-                    <div class="flex justify-between text-[11px] sm:text-xs text-indigo-200 mb-1.5">
-                        <span id="ratioIncomeLabel">Thu: 0%</span>
-                        <span id="ratioExpenseLabel">Chi: 0%</span>
-                    </div>
-                    <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden flex">
-                        <div id="barIncome" class="bg-emerald-400 h-full transition-all duration-500" style="width: 50%"></div>
-                        <div id="barExpense" class="bg-rose-400 h-full transition-all duration-500" style="width: 50%"></div>
-                    </div>
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
                 </div>
             </div>
 
-            <!-- 2 Thẻ Tổng Thu & Tổng Chi -->
-            <div class="lg:col-span-7 grid grid-cols-2 gap-3.5 sm:gap-5">
-                <!-- Thẻ Tổng Thu -->
-                <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-slate-200/80 flex flex-col justify-between hover:border-emerald-200 transition">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs sm:text-sm font-semibold text-slate-500">Tổng Tiền Thu</span>
-                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="arrow-down-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                        </div>
-                    </div>
-                    <div class="mt-3 sm:mt-4">
-                        <p id="totalIncome" class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-emerald-600 tabular-nums truncate">+0 ₫</p>
-                        <p id="countIncome" class="text-[11px] sm:text-xs text-slate-400 mt-1">0 khoản thu</p>
-                    </div>
+            <!-- Tổng Chi -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Tổng Tiền Chi</p>
+                    <p id="totalExpense" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 tabular-nums">-0</p>
+                    <p id="countExpense" class="text-[11px] text-slate-400 mt-0.5">0 khoản chi</p>
                 </div>
+                <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                </div>
+            </div>
 
-                <!-- Thẻ Tổng Chi -->
-                <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-slate-200/80 flex flex-col justify-between hover:border-rose-200 transition">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs sm:text-sm font-semibold text-slate-500">Tổng Tiền Chi</span>
-                        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                            <i data-lucide="arrow-up-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                        </div>
-                    </div>
-                    <div class="mt-3 sm:mt-4">
-                        <p id="totalExpense" class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-rose-600 tabular-nums truncate">-0 ₫</p>
-                        <p id="countExpense" class="text-[11px] sm:text-xs text-slate-400 mt-1">0 khoản chi</p>
-                    </div>
+            <!-- Số Dư Quỹ Còn Lại -->
+            <div class="bg-gradient-to-br from-[#0f294a] to-[#194175] rounded-2xl p-4 sm:p-5 shadow-md text-white flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-300/90">Số Dư Quỹ Còn Lại</p>
+                    <p id="totalBalance" class="text-xl sm:text-2xl font-extrabold text-white mt-1 tabular-nums">0</p>
+                    <p id="syncStatusSub" class="text-[11px] text-sky-200/80 mt-0.5">Đang kết nối máy chủ...</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 text-amber-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
                 </div>
             </div>
         </section>
 
-        <!-- Thanh công cụ Quản trị viên (Chỉ hiện khi đăng nhập Admin) -->
-        <section id="adminToolbar" class="hidden bg-indigo-50/90 border border-indigo-200/80 rounded-2xl p-3.5 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center space-x-2.5 text-indigo-950 w-full sm:w-auto">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <!-- THANH CÔNG CỤ QUẢN TRỊ VIÊN (Chỉ hiện khi đăng nhập Admin) -->
+        <section id="adminToolbar" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-2.5 text-slate-900 w-full sm:w-auto">
+                <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shrink-0 font-bold">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <p class="text-xs sm:text-sm font-bold">Chế độ Quản trị viên đang bật</p>
-                    <p class="text-[11px] sm:text-xs text-indigo-700">Bạn có thể thêm tay, nhập từ file Excel, chỉnh sửa hoặc xóa giao dịch.</p>
+                    <p class="text-xs sm:text-sm font-bold">Quyền Quản Trị Viên Đang Mở</p>
+                    <p class="text-[11px] sm:text-xs text-slate-600">Mọi thay đổi của bạn sẽ tự động lưu và đồng bộ cho cả tổ.</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
-                <button type="button" onclick="openImportModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95">
+                <button type="button" onclick="openImportModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition active:scale-95">
                     <i data-lucide="file-up" class="w-4 h-4 mr-1.5"></i>
                     <span>Nhập Excel</span>
                 </button>
-                <button type="button" onclick="openTransactionModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-95">
-                    <i data-lucide="plus" class="w-4 h-4 mr-1.5"></i>
-                    <span>Thêm Giao Dịch</span>
+                <button type="button" onclick="openTransactionModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2.5 bg-[#0f294a] hover:bg-[#173a66] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4 mr-1.5 text-amber-300"></i>
+                    <span>Ghi Thu / Chi Mới</span>
                 </button>
             </div>
         </section>
 
-        <!-- Khu vực Bộ Lọc & Danh Sách Chi Tiết Thu Chi -->
-        <section class="bg-white rounded-3xl shadow-xs border border-slate-200/80 overflow-hidden">
-            <!-- Thanh công cụ tìm kiếm & lọc -->
-            <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="flex items-center space-x-2">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Chi Tiết Sổ Quỹ</h2>
-                        <span id="recordCountBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">0 mục</span>
-                    </div>
-
-                    <!-- Bộ lọc nhanh dạng viên thuốc (Tabs) -->
-                    <div class="flex items-center bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
-                        <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-2xs transition">Tất cả</button>
-                        <button type="button" data-filter="income" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Khoản Thu</button>
-                        <button type="button" data-filter="expense" class="filter-tab px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Khoản Chi</button>
-                    </div>
+        <!-- KHỐI BỘ LỌC THEO LOẠI, NĂM, THÁNG & TÌM KIẾM (GIỐNG HỆT BẢN GỐC) -->
+        <section id="filterSection" class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- Lọc Loại Thu / Chi -->
+                <div>
+                    <label for="filterType" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Loại giao dịch</label>
+                    <select id="filterType" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="all">Tất cả (Thu &amp; Chi)</option>
+                        <option value="income">Chỉ khoản Thu (+)</option>
+                        <option value="expense">Chỉ khoản Chi (-)</option>
+                    </select>
                 </div>
 
-                <!-- Tìm kiếm & Lọc theo tháng -->
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div class="sm:col-span-8 relative">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" placeholder="Tìm nội dung thu chi, ghi chú..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
-                    </div>
-                    <div class="sm:col-span-4 relative">
-                        <select id="filterMonth" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition font-medium text-slate-700">
-                            <option value="all">Tất cả các tháng</option>
-                        </select>
+                <!-- Lọc Năm -->
+                <div>
+                    <label for="filterYear" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Năm</label>
+                    <select id="filterYear" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="all">Tất cả các năm</option>
+                    </select>
+                </div>
+
+                <!-- Lọc Tháng -->
+                <div>
+                    <label for="filterMonth" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tháng</label>
+                    <select id="filterMonth" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="all">Tất cả tháng</option>
+                        <option value="01">Tháng 1</option>
+                        <option value="02">Tháng 2</option>
+                        <option value="03">Tháng 3</option>
+                        <option value="04">Tháng 4</option>
+                        <option value="05">Tháng 5</option>
+                        <option value="06">Tháng 6</option>
+                        <option value="07">Tháng 7</option>
+                        <option value="08">Tháng 8</option>
+                        <option value="09">Tháng 9</option>
+                        <option value="10">Tháng 10</option>
+                        <option value="11">Tháng 11</option>
+                        <option value="12">Tháng 12</option>
+                    </select>
+                </div>
+
+                <!-- Ô Tìm kiếm nội dung -->
+                <div>
+                    <label for="searchInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tìm kiếm</label>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" placeholder="Nhập nội dung..." class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
             </div>
 
-            <!-- GIAO DIỆN DESKTOP & TABLET LỚN: Bảng Dữ Liệu Đầy Đủ 5 Cột Chính -->
-            <div class="hidden md:block overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200">
-                    <thead class="bg-slate-50/80">
-                        <tr>
-                            <th scope="col" class="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-32">Ngày tháng</th>
-                            <th scope="col" class="px-5 py-3.5 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Nội dung thu chi</th>
-                            <th scope="col" class="px-5 py-3.5 text-right text-xs font-bold text-emerald-700 uppercase tracking-wider w-36">Tiền Thu (+)</th>
-                            <th scope="col" class="px-5 py-3.5 text-right text-xs font-bold text-rose-700 uppercase tracking-wider w-36">Tiền Chi (-)</th>
-                            <th scope="col" class="px-5 py-3.5 text-right text-xs font-bold text-indigo-900 uppercase tracking-wider w-40 bg-indigo-50/40">Còn lại</th>
-                            <th scope="col" id="thAdminActions" class="hidden px-4 py-3.5 text-center text-xs font-bold text-slate-500 uppercase tracking-wider w-24">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody id="desktopTableBody" class="bg-white divide-y divide-slate-100 text-sm">
-                        <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
-                                <div class="flex flex-col items-center justify-center">
-                                    <i data-lucide="loader-2" class="w-6 h-6 animate-spin text-indigo-500 mb-2"></i>
-                                    <p>Đang tải dữ liệu sổ quỹ...</p>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Nút Xóa bộ lọc -->
+            <div>
+                <button type="button" id="btnResetFilters" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs sm:text-sm rounded-xl transition active:scale-[0.99]">
+                    Xóa bộ lọc
+                </button>
+            </div>
+        </section>
+
+        <!-- BIỂU ĐỒ THU - CHI THEO NĂM (CÓ NÚT ẨN / HIỆN BIỂU ĐỒ) -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 id="chartTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Biểu đồ Thu - Chi theo năm (Đơn vị: 000đ)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Tổng hợp dòng tiền thu vào và chi ra theo từng năm trên sổ</p>
+                </div>
+                <button type="button" id="btnToggleChart" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs leading-tight text-center shrink-0 transition">
+                    Ẩn<br class="sm:hidden"> biểu đồ
+                </button>
             </div>
 
-            <!-- GIAO DIỆN MOBILE (iPhone & Android): Danh Sách Thẻ Giao Dịch (Transaction Cards) -->
-            <div id="mobileCardList" class="md:hidden divide-y divide-slate-100">
-                <div class="px-4 py-12 text-center text-slate-400 text-sm">
-                    <i data-lucide="loader-2" class="w-6 h-6 animate-spin text-indigo-500 mx-auto mb-2"></i>
-                    <p>Đang tải dữ liệu sổ quỹ...</p>
+            <div id="chartWrapper" class="mt-4">
+                <!-- Chú thích màu sắc -->
+                <div class="flex items-center space-x-5 text-xs font-semibold text-slate-600 mb-3">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="w-6 h-3 rounded-xs bg-emerald-500 inline-block"></span>
+                        <span id="legendIncomeText">Tổng Thu (000đ)</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <span class="w-6 h-3 rounded-xs bg-rose-500 inline-block"></span>
+                        <span id="legendExpenseText">Tổng Chi (000đ)</span>
+                    </div>
+                </div>
+                <div class="relative h-60 sm:h-72 w-full">
+                    <canvas id="yearlyBarChart"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- Chú thích chân trang -->
-        <footer class="text-center text-xs text-slate-400 pb-4">
-            <p>Dữ liệu được lưu trữ an toàn & đồng bộ trực tuyến thời gian thực.</p>
-        </footer>
+        <!-- DANH SÁCH CHI TIẾT SỔ QUỸ -->
+        <section class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Chi Tiết Sổ Thu Chi</h2>
+                    <span id="recordCountBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600">0 mục</span>
+                </div>
+                <span id="tableUnitHint" class="text-[11px] font-semibold text-slate-400">Đơn vị tính: 000đ</span>
+            </div>
+
+            <!-- Bảng Desktop -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase w-14">STT</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase w-32">Ngày tháng</th>
+                            <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 uppercase">Nội dung thu chi</th>
+                            <th class="px-4 py-3 text-right text-xs font-bold text-emerald-700 uppercase w-36">Tiền Thu (+)</th>
+                            <th class="px-4 py-3 text-right text-xs font-bold text-rose-700 uppercase w-36">Tiền Chi (-)</th>
+                            <th class="px-4 py-3 text-right text-xs font-bold text-slate-800 uppercase w-40 bg-slate-100/70">Còn lại</th>
+                            <th id="thAdminActions" class="hidden px-4 py-3 text-center text-xs font-bold text-slate-500 uppercase w-24 no-print">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="desktopTableBody" class="bg-white divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+
+            <!-- Danh sách Thẻ trên Điện thoại (Có đánh số #1, #2... giống ảnh gốc của bạn) -->
+            <div id="mobileCardList" class="md:hidden divide-y divide-slate-100"></div>
+        </section>
     </main>
 
-    <!-- NÚT THAO TÁC NHANH NỔI (FAB) CHO ĐIỆN THOẠI KHI ĐĂNG NHẬP ADMIN -->
-    <div id="mobileFabGroup" class="hidden md:hidden fixed right-4 bottom-5 z-30 flex flex-col items-end space-y-2.5" style="margin-bottom: env(safe-area-inset-bottom);">
-        <button type="button" onclick="openImportModal()" aria-label="Nhập từ Excel" class="px-3.5 py-2.5 rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 flex items-center space-x-1.5 active:scale-95 transition text-xs font-bold">
+    <!-- NÚT NỔI TRÊN ĐIỆN THOẠI KHI ĐĂNG NHẬP ADMIN -->
+    <div id="mobileFabGroup" class="hidden md:hidden fixed right-4 bottom-5 z-30 flex flex-col items-end space-y-2.5 no-print" style="margin-bottom: env(safe-area-inset-bottom);">
+        <button type="button" onclick="openImportModal()" class="px-3.5 py-2.5 rounded-full bg-emerald-600 text-white shadow-lg flex items-center space-x-1.5 active:scale-95 transition text-xs font-bold">
             <i data-lucide="file-up" class="w-4 h-4"></i>
             <span>Nhập Excel</span>
         </button>
-        <button type="button" onclick="openTransactionModal()" aria-label="Thêm giao dịch mới" class="w-14 h-14 rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-600/35 flex items-center justify-center active:scale-90 transition">
+        <button type="button" onclick="openTransactionModal()" class="w-14 h-14 rounded-full bg-[#0f294a] text-amber-300 shadow-xl flex items-center justify-center active:scale-90 transition border-2 border-amber-300/40">
             <i data-lucide="plus" class="w-7 h-7"></i>
         </button>
     </div>
 
-    <!-- MODAL / BOTTOM SHEET THÊM & SỬA GIAO DỊCH (Tối ưu cho cả Mobile & Desktop) -->
+    <!-- MODAL THÊM / SỬA GIAO DỊCH -->
     <div id="transactionModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeTransactionModal()"></div>
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeTransactionModal()"></div>
         <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4 pointer-events-none">
-            <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden pointer-events-auto animate-sheet safe-bottom-sheet sm:pb-0">
-                <!-- Thanh kéo trực quan trên mobile -->
+            <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden pointer-events-auto animate-sheet safe-bottom-sheet sm:pb-0">
                 <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 mb-1 sm:hidden"></div>
-
-                <div class="px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-slate-100 flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                            <i data-lucide="pen-square" class="w-4 h-4"></i>
-                        </div>
-                        <h3 id="txModalTitle" class="text-base sm:text-lg font-bold text-slate-900">Ghi Nhận Thu / Chi Mới</h3>
-                    </div>
-                    <button type="button" onclick="closeTransactionModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 id="txModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Ghi Nhận Thu / Chi Mới</h3>
+                    <button type="button" onclick="closeTransactionModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <form id="transactionForm" class="p-5 sm:p-6 space-y-4">
+                <form id="transactionForm" class="p-5 space-y-4">
                     <input type="hidden" id="editTxId" value="">
-
-                    <!-- Chọn loại giao dịch dạng nút bấm to dễ chạm -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Loại giao dịch</label>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Loại giao dịch</label>
                         <div class="grid grid-cols-2 gap-2.5">
                             <label class="cursor-pointer">
                                 <input type="radio" name="txType" value="income" checked class="peer sr-only">
-                                <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/70 text-slate-600 peer-checked:text-emerald-700 font-bold text-sm flex items-center justify-center space-x-1.5 transition">
+                                <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-slate-600 peer-checked:text-emerald-700 font-bold text-sm flex items-center justify-center space-x-1.5 transition">
                                     <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
                                     <span>Khoản Thu (+)</span>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="txType" value="expense" class="peer sr-only">
-                                <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/70 text-slate-600 peer-checked:text-rose-700 font-bold text-sm flex items-center justify-center space-x-1.5 transition">
+                                <div class="py-2.5 px-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-slate-600 peer-checked:text-rose-700 font-bold text-sm flex items-center justify-center space-x-1.5 transition">
                                     <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
                                     <span>Khoản Chi (-)</span>
                                 </div>
@@ -349,37 +377,29 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <!-- Ngày tháng -->
                         <div>
-                            <label for="txDate" class="block text-xs font-semibold text-slate-700 mb-1">Ngày tháng <span class="text-rose-500">*</span></label>
-                            <input type="date" id="txDate" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            <label for="txDate" class="block text-xs font-bold text-slate-700 mb-1">Ngày tháng *</label>
+                            <input type="date" id="txDate" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
-
-                        <!-- Số tiền -->
                         <div>
-                            <label for="txAmount" class="block text-xs font-semibold text-slate-700 mb-1">Số tiền (VNĐ) <span class="text-rose-500">*</span></label>
-                            <input type="text" id="txAmount" inputmode="numeric" placeholder="Ví dụ: 500.000" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            <label for="txAmount" class="block text-xs font-bold text-slate-700 mb-1">Số tiền đầy đủ (VNĐ) *</label>
+                            <input type="text" id="txAmount" inputmode="numeric" placeholder="VD: 500.000" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500">
                         </div>
                     </div>
 
-                    <!-- Nội dung thu chi -->
                     <div>
-                        <label for="txDescription" class="block text-xs font-semibold text-slate-700 mb-1">Nội dung thu chi <span class="text-rose-500">*</span></label>
-                        <input type="text" id="txDescription" placeholder="VD: Thu tiền quỹ tháng 12, Chi mua nước họp tổ..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        <label for="txDescription" class="block text-xs font-bold text-slate-700 mb-1">Nội dung thu chi *</label>
+                        <input type="text" id="txDescription" placeholder="VD: Thu tiền quỹ tổ năm 2026..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
-                    <!-- Ghi chú thêm -->
                     <div>
-                        <label for="txNote" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú / Người nộp - nhận (Tùy chọn)</label>
-                        <input type="text" id="txNote" placeholder="VD: Anh Nguyễn Văn A nộp..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        <label for="txNote" class="block text-xs font-bold text-slate-700 mb-1">Ghi chú (Tùy chọn)</label>
+                        <input type="text" id="txNote" placeholder="VD: Anh A nộp..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
                     <div class="pt-2 flex items-center space-x-2.5">
-                        <button type="button" onclick="closeTransactionModal()" class="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
-                            Hủy
-                        </button>
-                        <button type="submit" id="btnSubmitTx" class="flex-2 w-2/3 py-3 px-5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center">
-                            <i data-lucide="check" class="w-4 h-4 mr-1.5"></i>
+                        <button type="button" onclick="closeTransactionModal()" class="flex-1 py-3 px-4 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm">Hủy</button>
+                        <button type="submit" id="btnSubmitTx" class="w-2/3 py-3 px-5 bg-[#0f294a] hover:bg-[#173a66] text-white font-bold rounded-xl text-sm shadow-md flex items-center justify-center">
                             <span id="btnSubmitTxText">Lưu Giao Dịch</span>
                         </button>
                     </div>
@@ -388,113 +408,88 @@
         </div>
     </div>
 
-    <!-- MODAL / BOTTOM SHEET NHẬP DỮ LIỆU TỪ EXCEL (.XLSX, .XLS, .CSV) -->
+    <!-- MODAL NHẬP DỮ LIỆU TỪ EXCEL -->
     <div id="importModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeImportModal()"></div>
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeImportModal()"></div>
         <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4 pointer-events-none">
-            <div class="bg-white w-full sm:max-w-3xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden pointer-events-auto animate-sheet safe-bottom-sheet sm:pb-0">
-                <!-- Thanh kéo mobile -->
+            <div class="bg-white w-full sm:max-w-3xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden pointer-events-auto animate-sheet safe-bottom-sheet sm:pb-0">
                 <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mt-3 mb-1 sm:hidden shrink-0"></div>
-
-                <!-- Header Modal -->
-                <div class="px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                    <div class="flex items-center space-x-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Nhập Dữ Liệu Từ File Excel</h3>
-                            <p class="text-[11px] sm:text-xs text-slate-500">Hỗ trợ đọc trực tiếp file .xlsx, .xls, .csv từ điện thoại hoặc máy tính</p>
-                        </div>
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Nhập Dữ Liệu Từ Excel</h3>
+                        <p class="text-xs text-slate-500">Hỗ trợ file .xlsx, .xls, .csv hoặc dán trực tiếp từ bảng tính</p>
                     </div>
-                    <button type="button" onclick="closeImportModal()" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                    <button type="button" onclick="closeImportModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <!-- Nội dung cuộn được -->
-                <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                    <!-- Bước 1: Tải file mẫu & Chọn file Excel -->
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">1. Chọn file Excel hoặc dán dữ liệu</span>
-                            <button type="button" id="btnDownloadSampleExcel" class="inline-flex items-center justify-center px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold shadow-2xs transition">
-                                <i data-lucide="download" class="w-3.5 h-3.5 mr-1.5"></i>
-                                Tải file Excel mẫu
+                <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-700 uppercase">1. Chọn file Excel hoặc dán dữ liệu</span>
+                            <button type="button" id="btnDownloadSampleExcel" class="inline-flex items-center px-3 py-1.5 bg-white text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold shadow-2xs">
+                                <i data-lucide="download" class="w-3.5 h-3.5 mr-1.5"></i> Tải file mẫu
                             </button>
                         </div>
 
-                        <!-- Cảnh báo khi file Excel có mật khẩu bảo vệ -->
-                        <div id="excelPasswordAlert" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-900 space-y-1.5">
-                            <div class="flex items-center font-bold text-rose-700">
-                                <i data-lucide="lock" class="w-4 h-4 mr-1.5 shrink-0"></i>
-                                <span>File Excel này đang được đặt mật khẩu bảo vệ!</span>
-                            </div>
-                            <p class="leading-relaxed text-rose-800">
-                                Trình duyệt không thể tự mở khóa file Excel có mật khẩu. Bạn có thể chọn 1 trong 2 cách sau:
-                            </p>
-                            <ul class="list-disc pl-5 space-y-1 text-rose-800">
-                                <li><strong>Cách 1 (Nhanh nhất):</strong> Mở file trên máy tính/điện thoại, bôi đen các dòng thu chi rồi nhấn <strong>Sao chép (Copy)</strong>, sau đó nhấn nút <strong>"Hoặc dán dữ liệu từ Excel"</strong> bên dưới để dán trực tiếp.</li>
-                                <li><strong>Cách 2:</strong> Trong Excel chọn <em>Tệp (File) → Thông tin (Info) → Bảo vệ sổ làm việc → Mã hóa bằng mật khẩu</em>, xóa trống mật khẩu rồi lưu lại.</li>
-                            </ul>
+                        <!-- Đơn vị số tiền trong file Excel -->
+                        <div class="flex flex-wrap items-center gap-3 text-xs bg-white p-2.5 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-700">Số tiền trong file Excel đang ghi theo:</span>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="excelUnitScale" value="1" checked class="text-blue-600">
+                                <span class="ml-1.5 font-semibold text-slate-700">Đồng đầy đủ (VD: 500.000)</span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="excelUnitScale" value="1000" class="text-blue-600">
+                                <span class="ml-1.5 font-semibold text-amber-700">Nghìn đồng - 000đ (VD: 500 = 500.000đ)</span>
+                            </label>
                         </div>
 
-                        <label id="excelDropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-white rounded-2xl p-5 cursor-pointer transition group">
+                        <div id="excelPasswordAlert" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800">
+                            <strong>File đang đặt mật khẩu!</strong> Bạn hãy mở file, bôi đen các dòng rồi Copy và dán vào khung bên dưới.
+                        </div>
+
+                        <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-blue-500 bg-white rounded-2xl p-4 cursor-pointer transition">
                             <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden">
-                            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:scale-105 transition flex items-center justify-center mb-2">
-                                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-                            </div>
-                            <p id="selectedFileName" class="text-xs sm:text-sm font-semibold text-slate-800 text-center">Nhấn để chọn file hoặc kéo thả file Excel vào đây</p>
-                            <p class="text-[11px] text-slate-400 mt-1">Hỗ trợ: .xlsx, .xls, .csv (không đặt mật khẩu)</p>
+                            <i data-lucide="upload-cloud" class="w-7 h-7 text-blue-600 mb-1.5"></i>
+                            <p id="selectedFileName" class="text-xs sm:text-sm font-bold text-slate-800 text-center">Nhấn để chọn file Excel (.xlsx, .xls, .csv)</p>
                         </label>
 
-                        <!-- Tùy chọn dán trực tiếp từ Excel (Giải pháp cho file có mật khẩu) -->
-                        <div class="pt-1">
-                            <button type="button" id="btnTogglePasteExcel" class="w-full py-2 px-3 bg-white hover:bg-indigo-50/70 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
-                                <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
-                                <span>Hoặc dán trực tiếp bảng dữ liệu Copy từ Excel (Dùng cho file có mật khẩu)</span>
-                            </button>
-                            <div id="pasteExcelBox" class="hidden mt-2.5 space-y-2">
-                                <textarea id="pasteExcelTextarea" rows="4" placeholder="Mở file Excel -> Bôi đen vùng dữ liệu (kể cả dòng tiêu đề Ngày tháng, Nội dung, Thu, Chi) -> Copy (Ctrl+C) -> Dán vào đây (Ctrl+V)..." class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none bg-white"></textarea>
-                                <div class="flex justify-end">
-                                    <button type="button" id="btnParsePastedText" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-2xs transition">
-                                        Đọc dữ liệu vừa dán
-                                    </button>
-                                </div>
+                        <button type="button" id="btnTogglePasteExcel" class="w-full py-2 px-3 bg-white text-blue-700 border border-blue-200 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5">
+                            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+                            <span>Hoặc dán dữ liệu Copy từ Excel</span>
+                        </button>
+                        <div id="pasteExcelBox" class="hidden space-y-2">
+                            <textarea id="pasteExcelTextarea" rows="4" placeholder="Dán dữ liệu đã Copy từ Excel vào đây..." class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono outline-none bg-white"></textarea>
+                            <div class="flex justify-end">
+                                <button type="button" id="btnParsePastedText" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl">Đọc dữ liệu</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Bước 2: Xem trước dữ liệu đọc được -->
                     <div id="importPreviewSection" class="hidden space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="flex items-center space-x-2">
-                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">2. Xem trước dữ liệu hợp lệ</span>
-                                <span id="importValidCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 dòng</span>
-                            </div>
-
-                            <!-- Chế độ nhập -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="importValidCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">0 dòng</span>
                             <div class="flex items-center space-x-3 text-xs">
                                 <label class="inline-flex items-center cursor-pointer">
-                                    <input type="radio" name="importMode" value="append" checked class="text-indigo-600 focus:ring-indigo-500">
-                                    <span class="ml-1.5 font-medium text-slate-700">Thêm nối tiếp vào sổ</span>
+                                    <input type="radio" name="importMode" value="append" checked>
+                                    <span class="ml-1.5 font-semibold text-slate-700">Thêm nối tiếp</span>
                                 </label>
                                 <label class="inline-flex items-center cursor-pointer">
-                                    <input type="radio" name="importMode" value="replace" class="text-rose-600 focus:ring-rose-500">
-                                    <span class="ml-1.5 font-medium text-rose-700">Thay thế toàn bộ sổ cũ</span>
+                                    <input type="radio" name="importMode" value="replace">
+                                    <span class="ml-1.5 font-semibold text-rose-700">Thay thế toàn bộ</span>
                                 </label>
                             </div>
                         </div>
-
-                        <!-- Bảng xem trước -->
-                        <div class="border border-slate-200 rounded-2xl overflow-hidden max-h-64 overflow-y-auto">
+                        <div class="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
                             <table class="min-w-full divide-y divide-slate-200 text-xs">
                                 <thead class="bg-slate-50 sticky top-0">
                                     <tr>
                                         <th class="px-3 py-2 text-left font-bold text-slate-500">Ngày</th>
                                         <th class="px-3 py-2 text-left font-bold text-slate-500">Nội dung</th>
-                                        <th class="px-3 py-2 text-right font-bold text-emerald-700">Tiền Thu</th>
-                                        <th class="px-3 py-2 text-right font-bold text-rose-700">Tiền Chi</th>
+                                        <th class="px-3 py-2 text-right font-bold text-emerald-700">Thu (VNĐ)</th>
+                                        <th class="px-3 py-2 text-right font-bold text-rose-700">Chi (VNĐ)</th>
                                     </tr>
                                 </thead>
                                 <tbody id="importPreviewBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -503,148 +498,107 @@
                     </div>
                 </div>
 
-                <!-- Footer Modal -->
-                <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/80 flex items-center justify-end space-x-2.5 shrink-0">
-                    <button type="button" onclick="closeImportModal()" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs sm:text-sm transition">
-                        Đóng
-                    </button>
-                    <button type="button" id="btnConfirmImport" disabled class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center">
-                        <i data-lucide="check-circle" class="w-4 h-4 mr-1.5"></i>
-                        <span id="btnConfirmImportText">Xác nhận nhập vào sổ quỹ</span>
+                <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end space-x-2 shrink-0">
+                    <button type="button" onclick="closeImportModal()" class="px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm">Đóng</button>
+                    <button type="button" id="btnConfirmImport" disabled class="px-5 py-2.5 bg-emerald-600 disabled:bg-slate-300 text-white font-bold rounded-xl text-xs sm:text-sm">
+                        <span id="btnConfirmImportText">Xác nhận nhập vào sổ</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL ĐĂNG NHẬP / THIẾT LẬP QUẢN TRỊ VIÊN -->
+    <!-- MODAL ĐĂNG NHẬP / THIẾT LẬP QUẢN TRỊ -->
     <div id="adminModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4 py-6">
-            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeAdminModal()"></div>
-            <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200/80 z-10">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeAdminModal()"></div>
+            <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 z-10">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center space-x-2.5">
-                        <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        </div>
-                        <h3 id="adminModalTitle" class="text-lg font-bold text-slate-900">Xác Thực Quản Trị Viên</h3>
-                    </div>
-                    <button type="button" onclick="closeAdminModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                    <h3 id="adminModalTitle" class="text-lg font-extrabold text-slate-900">Đăng Nhập Quản Trị</h3>
+                    <button type="button" onclick="closeAdminModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
-                <!-- Giao diện thiết lập lần đầu -->
                 <form id="setupAdminForm" class="hidden space-y-4">
-                    <p class="text-xs sm:text-sm text-slate-600 bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-100 leading-relaxed">
-                        Chào mừng bạn! Đây là lần đầu thiết lập. Hãy đặt <strong>Mã PIN Quản Trị (4–8 số)</strong> để khóa quyền chỉnh sửa cho riêng bạn. Người khác mở link sẽ chỉ có quyền xem.
+                    <p class="text-xs sm:text-sm text-slate-600 bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                        Thiết lập <strong>Mã PIN Quản Trị (4–8 số)</strong> lần đầu. Chỉ người có mã PIN mới thêm/sửa/xóa được dữ liệu.
                     </p>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Tổ / Sổ Quỹ</label>
-                        <input type="text" id="setupFundName" value="SỔ QUỸ TỔ NGUỒN QUẾ DƯƠNG" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tên Sổ Quỹ</label>
+                        <input type="text" id="setupFundName" value="SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tạo Mã PIN bảo mật (4-8 chữ số)</label>
-                        <input type="password" id="newAdminPin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required placeholder="Nhập 4-8 chữ số" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg tracking-widest font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tạo Mã PIN (4-8 chữ số)</label>
+                        <input type="password" id="newAdminPin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg tracking-widest font-extrabold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Xác nhận lại Mã PIN</label>
-                        <input type="password" id="confirmAdminPin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required placeholder="Nhập lại mã PIN" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg tracking-widest font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Xác nhận Mã PIN</label>
+                        <input type="password" id="confirmAdminPin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg tracking-widest font-extrabold">
                     </div>
-                    <button type="submit" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition text-sm">
-                        Hoàn Tất & Mở Khóa Quản Trị
-                    </button>
+                    <button type="submit" class="w-full py-3 bg-[#0f294a] text-white font-bold rounded-xl text-sm">Hoàn Tất &amp; Mở Khóa</button>
                 </form>
 
-                <!-- Giao diện đăng nhập Admin -->
                 <form id="loginAdminForm" class="hidden space-y-4">
-                    <p class="text-xs sm:text-sm text-slate-600">
-                        Nhập <strong>Mã PIN Quản Trị</strong> để mở khóa quyền thêm, sửa, xóa giao dịch.
-                    </p>
-                    <div>
-                        <input type="password" id="loginPinInput" inputmode="numeric" maxlength="8" required placeholder="••••" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] font-extrabold focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
-                    <button type="submit" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition text-sm">
-                        Mở Khóa Quyền Chỉnh Sửa
-                    </button>
+                    <p class="text-xs sm:text-sm text-slate-600">Nhập <strong>Mã PIN Quản Trị</strong> để mở khóa quyền ghi chép sổ quỹ:</p>
+                    <input type="password" id="loginPinInput" inputmode="numeric" maxlength="8" required placeholder="••••" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] font-extrabold">
+                    <button type="submit" class="w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-sm shadow-sm">Mở Khóa Quản Trị</button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- MODAL ĐỔI TÊN QUỸ / ĐỔI MÃ PIN (Chỉ Admin) -->
+    <!-- MODAL CÀI ĐẶT SỔ QUỸ -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4 py-6">
-            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeSettingsModal()"></div>
-            <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200/80 z-10">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeSettingsModal()"></div>
+            <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 z-10">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-bold text-slate-900">Cài Đặt Sổ Quỹ & Đồng Bộ</h3>
-                    <button type="button" onclick="closeSettingsModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
+                    <h3 class="text-lg font-extrabold text-slate-900">Cài Đặt Sổ Quỹ</h3>
+                    <button type="button" onclick="closeSettingsModal()" class="p-1.5 text-slate-400 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
                 <form id="settingsForm" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tên Tổ / Sổ Quỹ hiển thị</label>
-                        <input type="text" id="editFundNameInput" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề Sổ Quỹ</label>
+                        <input type="text" id="editFundNameInput" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Đổi Mã PIN mới (Để trống nếu giữ nguyên)</label>
-                        <input type="password" id="editNewPinInput" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="4-8 chữ số" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tracking-widest font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Đổi Mã PIN mới (Bỏ trống nếu giữ nguyên)</label>
+                        <input type="password" id="editNewPinInput" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="4-8 chữ số" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold tracking-widest">
                     </div>
-
-                    <!-- Trạng thái kết nối máy chủ -->
-                    <div id="cloudStatusBox" class="p-3.5 rounded-2xl border bg-emerald-50/70 border-emerald-200 text-xs space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-slate-800">Trạng thái đồng bộ nhiều máy:</span>
-                            <span id="cloudModeTag" class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">Đã kết nối đám mây</span>
-                        </div>
-                        <p id="cloudModeDesc" class="text-slate-600 leading-relaxed">
-                            Mọi giao dịch được đồng bộ tự động qua máy chủ Google Firebase (quytonguon). Bất kỳ ai mở đường link đều thấy số liệu mới nhất.
-                        </p>
-                    </div>
-
                     <div class="flex justify-end space-x-2 pt-2">
-                        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl text-sm">Hủy</button>
-                        <button type="submit" class="px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl text-sm shadow-sm">Lưu Thay Đổi</button>
+                        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm">Hủy</button>
+                        <button type="submit" class="px-5 py-2.5 bg-[#0f294a] text-white font-bold rounded-xl text-sm">Lưu Thay Đổi</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- MODAL XÁC NHẬN XÓA GIAO DỊCH -->
+    <!-- MODAL XÓA GIAO DỊCH -->
     <div id="deleteModal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
         <div class="flex items-center justify-center min-h-screen px-4">
             <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeDeleteModal()"></div>
             <div class="relative bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 z-10">
-                <div class="flex items-center space-x-3 text-rose-600 mb-3">
-                    <div class="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center shrink-0">
-                        <i data-lucide="trash-2" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">Xác nhận xóa</h3>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
-                    Bạn có chắc chắn muốn xóa giao dịch <strong id="deleteTxName" class="text-slate-900"></strong>? Số dư còn lại sẽ tự động được tính toán lại.
-                </p>
+                <h3 class="text-base font-extrabold text-rose-600 mb-2">Xác nhận xóa giao dịch?</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mb-5">Bạn muốn xóa mục <strong id="deleteTxName" class="text-slate-900"></strong>?</p>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Hủy</button>
-                    <button type="button" id="btnConfirmDelete" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition">Xóa vĩnh viễn</button>
+                    <button type="button" onclick="closeDeleteModal()" class="px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 rounded-xl">Hủy</button>
+                    <button type="button" id="btnConfirmDelete" class="px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-rose-600 rounded-xl">Xóa vĩnh viễn</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Thông báo Toast nổi -->
+    <!-- TOAST THÔNG BÁO -->
     <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-5 sm:translate-x-0 z-50 flex flex-col space-y-2 pointer-events-none w-[92%] sm:w-auto"></div>
 
-    <!-- Firebase SDK & Logic Ứng Dụng -->
+    <!-- FIREBASE & LOGIC -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot, getDocsFromServer } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Khởi tạo biểu tượng Lucide
         lucide.createIcons();
 
         // Cấu hình Firebase chính thức của Sổ Quỹ Tổ Nguồn Quế Dương
@@ -663,19 +617,35 @@
         let app, auth, db;
         let currentUser = null;
         let isAdmin = false;
+        let displayUnitMode = '000d'; // '000d' (Nghìn đồng như ảnh gốc) hoặc 'full' (VNĐ đầy đủ)
+        let isChartVisible = true;
+        let yearlyChartInstance = null;
+
         let fundConfig = {
-            fundName: 'SỔ QUỸ TỔ NGUỒN QUẾ DƯƠNG',
+            fundName: 'SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG',
             adminPin: null
         };
         let allTransactions = [];
         let computedTransactions = [];
         let deletingTxId = null;
-        let currentTabFilter = 'all';
 
-        // Định dạng tiền tệ VNĐ
-        function formatCurrency(amount) {
-            const num = Number(amount) || 0;
-            return new Intl.NumberFormat('vi-VN').format(num) + ' ₫';
+        // Định dạng tiền theo chế độ đang chọn (000đ hoặc Đầy đủ VNĐ)
+        function formatDisplayAmount(rawVndAmount, withSign = '') {
+            const num = Number(rawVndAmount) || 0;
+            if (displayUnitMode === '000d') {
+                const inThousands = Math.round(num / 1000);
+                const formatted = new Intl.NumberFormat('vi-VN').format(Math.abs(inThousands));
+                const sign = num < 0 ? '-' : withSign;
+                return `${sign}${formatted}`;
+            } else {
+                const formatted = new Intl.NumberFormat('vi-VN').format(Math.abs(num));
+                const sign = num < 0 ? '-' : withSign;
+                return `${sign}${formatted} ₫`;
+            }
+        }
+
+        function formatFullVnd(amount) {
+            return new Intl.NumberFormat('vi-VN').format(Number(amount) || 0) + ' ₫';
         }
 
         function formatNumberInput(value) {
@@ -709,33 +679,48 @@
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             const bgClass = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
-            const iconName = type === 'error' ? 'alert-circle' : (type === 'info' ? 'info' : 'check-circle-2');
-
-            toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2.5 text-xs sm:text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
-            toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
-
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 text-xs sm:text-sm font-bold transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
             container.appendChild(toast);
             lucide.createIcons({ root: toast });
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            setTimeout(() => toast.remove(), 3200);
         }
 
-        // Kết nối Firebase & Đồng bộ Realtime
+        // Chuyển đổi đơn vị hiển thị 000đ <-> VNĐ đầy đủ
+        document.getElementById('btnToggleUnit').addEventListener('click', () => {
+            displayUnitMode = displayUnitMode === '000d' ? 'full' : '000d';
+            const is000 = displayUnitMode === '000d';
+            document.getElementById('unitToggleLabel').textContent = is000 ? '000đ' : 'Đầy đủ';
+            document.getElementById('unitHeaderBadge').textContent = is000 ? 'ĐƠN VỊ: 000Đ' : 'ĐƠN VỊ: VNĐ';
+            document.getElementById('tableUnitHint').textContent = is000 ? 'Đơn vị tính: 000đ' : 'Đơn vị tính: VNĐ';
+            document.getElementById('chartTitle').textContent = is000
+                ? 'Biểu đồ Thu - Chi theo năm (Đơn vị: 000đ)'
+                : 'Biểu đồ Thu - Chi theo năm (Đơn vị: VNĐ)';
+            document.getElementById('legendIncomeText').textContent = is000 ? 'Tổng Thu (000đ)' : 'Tổng Thu (VNĐ)';
+            document.getElementById('legendExpenseText').textContent = is000 ? 'Tổng Chi (000đ)' : 'Tổng Chi (VNĐ)';
+            processAndRenderData();
+        });
+
+        // Ẩn / Hiện biểu đồ
+        document.getElementById('btnToggleChart').addEventListener('click', () => {
+            isChartVisible = !isChartVisible;
+            const wrapper = document.getElementById('chartWrapper');
+            const btn = document.getElementById('btnToggleChart');
+            if (isChartVisible) {
+                wrapper.classList.remove('hidden');
+                btn.innerHTML = 'Ẩn<br class="sm:hidden"> biểu đồ';
+            } else {
+                wrapper.classList.add('hidden');
+                btn.innerHTML = 'Hiện<br class="sm:hidden"> biểu đồ';
+            }
+        });
+
+        // Kết nối Firebase
         async function initFirebase() {
-            const statusText = document.getElementById('connectionStatus');
             const dot = document.getElementById('connectionDot');
+            const syncSub = document.getElementById('syncStatusSub');
 
             try {
-                if (!firebaseConfig) {
-                    throw new Error("Thiếu cấu hình Firebase.");
-                }
                 app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
@@ -749,27 +734,17 @@
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
                         currentUser = user;
-                        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-                        statusText.textContent = 'Trực tuyến • Tự động cập nhật';
+                        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5';
+                        syncSub.textContent = 'Trực tuyến • Tự động đồng bộ';
                         setupRealtimeListeners();
                     }
                 });
             } catch (error) {
-                console.error("Lỗi khởi tạo:", error);
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
-                statusText.textContent = 'Chế độ ngoại tuyến (Tạm thời)';
+                console.error("Lỗi Firebase:", error);
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5';
+                syncSub.textContent = 'Chế độ ngoại tuyến';
                 loadFallbackLocalData();
             }
-        }
-
-        function updateLastSyncTimestamp() {
-            const el = document.getElementById('lastSyncTime');
-            if (!el) return;
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-            el.textContent = `• Đồng bộ lúc ${hh}:${mm}:${ss}`;
         }
 
         function setupRealtimeListeners() {
@@ -777,16 +752,14 @@
             onSnapshot(settingsDocRef, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    fundConfig.fundName = data.fundName || 'SỔ QUỸ TỔ NGUỒN QUẾ DƯƠNG';
+                    fundConfig.fundName = data.fundName || 'SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG';
                     fundConfig.adminPin = data.adminPin || null;
                 } else {
                     fundConfig.adminPin = null;
                 }
                 document.getElementById('fundNameTitle').textContent = fundConfig.fundName;
+                document.getElementById('printFundTitle').textContent = fundConfig.fundName;
                 document.title = fundConfig.fundName;
-                updateLastSyncTimestamp();
-            }, (err) => {
-                console.error("Lỗi đọc cấu hình:", err);
             });
 
             const txColRef = collection(db, 'artifacts', appId, 'public', 'data', 'fund_transactions');
@@ -796,42 +769,27 @@
                     items.push({ id: docSnap.id, ...docSnap.data() });
                 });
                 allTransactions = items;
-                updateLastSyncTimestamp();
                 processAndRenderData();
             }, (err) => {
                 console.error("Lỗi đọc giao dịch:", err);
-                showToast("Không thể tải dữ liệu trực tuyến", "error");
             });
         }
 
-        // Nút làm mới dữ liệu thủ công từ máy chủ (dành cho các thiết bị khác kiểm tra tức thì)
         async function forceSyncFromServer() {
             const icon = document.getElementById('refreshIcon');
             if (icon) icon.classList.add('animate-spin');
-
             try {
                 if (db && currentUser) {
                     const txColRef = collection(db, 'artifacts', appId, 'public', 'data', 'fund_transactions');
                     const snap = await getDocsFromServer(txColRef);
                     const items = [];
-                    snap.forEach((docSnap) => {
-                        items.push({ id: docSnap.id, ...docSnap.data() });
-                    });
+                    snap.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
                     allTransactions = items;
                     processAndRenderData();
-                    updateLastSyncTimestamp();
-                    showToast("Đã cập nhật số liệu mới nhất từ máy chủ!", "success");
-                } else {
-                    loadFallbackLocalData();
-                    showToast("Đã làm mới dữ liệu cục bộ", "info");
+                    showToast("Đã cập nhật dữ liệu mới nhất!");
                 }
-            } catch (err) {
-                console.error("Lỗi đồng bộ thủ công:", err);
-                showToast("Đang dùng dữ liệu mới nhất hiện có", "info");
             } finally {
-                setTimeout(() => {
-                    if (icon) icon.classList.remove('animate-spin');
-                }, 400);
+                setTimeout(() => { if (icon) icon.classList.remove('animate-spin'); }, 400);
             }
         }
 
@@ -849,7 +807,7 @@
             localStorage.setItem('fund_txs_local', JSON.stringify(allTransactions));
         }
 
-        // Tính toán số dư lũy kế & thống kê
+        // Xử lý dữ liệu, cập nhật thẻ tổng quan, biểu đồ năm và danh sách
         function processAndRenderData() {
             const sortedAsc = [...allTransactions].sort((a, b) => {
                 if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -857,212 +815,261 @@
             });
 
             let runningBalance = 0;
-            let sumIncome = 0;
-            let sumExpense = 0;
-            let countInc = 0;
-            let countExp = 0;
-
-            const withBalanceAsc = sortedAsc.map((tx) => {
+            const withIndexAndBalance = sortedAsc.map((tx, idx) => {
                 const amt = Number(tx.amount) || 0;
-                if (tx.type === 'income') {
-                    runningBalance += amt;
-                    sumIncome += amt;
-                    countInc++;
-                } else {
-                    runningBalance -= amt;
-                    sumExpense += amt;
-                    countExp++;
-                }
+                if (tx.type === 'income') runningBalance += amt;
+                else runningBalance -= amt;
                 return {
                     ...tx,
+                    stt: idx + 1,
                     runningBalance
                 };
             });
 
-            computedTransactions = withBalanceAsc.reverse();
-
-            // Cập nhật thẻ tổng quan
-            document.getElementById('totalIncome').textContent = '+' + formatCurrency(sumIncome);
-            document.getElementById('countIncome').textContent = `${countInc} khoản thu`;
-            document.getElementById('totalExpense').textContent = '-' + formatCurrency(sumExpense);
-            document.getElementById('countExpense').textContent = `${countExp} khoản chi`;
-
-            const balanceEl = document.getElementById('totalBalance');
-            balanceEl.textContent = formatCurrency(runningBalance);
-            if (runningBalance < 0) {
-                balanceEl.classList.add('text-rose-300');
-            } else {
-                balanceEl.classList.remove('text-rose-300');
-            }
-
-            // Cập nhật thanh tỷ lệ Thu / Chi
-            const totalFlow = sumIncome + sumExpense;
-            const incPct = totalFlow > 0 ? Math.round((sumIncome / totalFlow) * 100) : 50;
-            const expPct = totalFlow > 0 ? (100 - incPct) : 50;
-            document.getElementById('ratioIncomeLabel').textContent = `Thu: ${incPct}%`;
-            document.getElementById('ratioExpenseLabel').textContent = `Chi: ${expPct}%`;
-            document.getElementById('barIncome').style.width = `${incPct}%`;
-            document.getElementById('barExpense').style.width = `${expPct}%`;
-
-            updateMonthFilterOptions();
-            renderTableAndCards();
+            computedTransactions = withIndexAndBalance.reverse();
+            updateYearDropdown();
+            renderFilteredView();
+            renderYearlyChart();
         }
 
-        function updateMonthFilterOptions() {
-            const select = document.getElementById('filterMonth');
-            const currentVal = select.value;
-            const months = new Set();
-
+        function updateYearDropdown() {
+            const yearSelect = document.getElementById('filterYear');
+            const currentYearVal = yearSelect.value;
+            const years = new Set();
             allTransactions.forEach(tx => {
-                if (tx.date && tx.date.length >= 7) {
-                    months.add(tx.date.substring(0, 7));
-                }
+                if (tx.date && tx.date.length >= 4) years.add(tx.date.substring(0, 4));
             });
-
-            const sortedMonths = Array.from(months).sort().reverse();
-            let html = '<option value="all">Tất cả các tháng</option>';
-            sortedMonths.forEach(m => {
-                const [y, mo] = m.split('-');
-                html += `<option value="${m}">Tháng ${mo}/${y}</option>`;
+            const sortedYears = Array.from(years).sort().reverse();
+            let html = '<option value="all">Tất cả các năm</option>';
+            sortedYears.forEach(y => {
+                html += `<option value="${y}">Năm ${y}</option>`;
             });
-
-            select.innerHTML = html;
-            if (Array.from(months).includes(currentVal)) {
-                select.value = currentVal;
-            }
+            yearSelect.innerHTML = html;
+            if (years.has(currentYearVal)) yearSelect.value = currentYearVal;
         }
 
-        // Hiển thị dữ liệu cho cả Bảng Desktop và Danh sách Thẻ Mobile
-        function renderTableAndCards() {
-            const desktopBody = document.getElementById('desktopTableBody');
-            const mobileList = document.getElementById('mobileCardList');
-            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+        function renderFilteredView() {
+            const typeFilter = document.getElementById('filterType').value;
+            const yearFilter = document.getElementById('filterYear').value;
             const monthFilter = document.getElementById('filterMonth').value;
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
 
             const filtered = computedTransactions.filter(tx => {
-                if (currentTabFilter !== 'all' && tx.type !== currentTabFilter) return false;
-                if (monthFilter !== 'all' && (!tx.date || !tx.date.startsWith(monthFilter))) return false;
+                if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+                if (yearFilter !== 'all' && (!tx.date || !tx.date.startsWith(yearFilter))) return false;
+                if (monthFilter !== 'all' && (!tx.date || tx.date.substring(5, 7) !== monthFilter)) return false;
                 if (searchQuery) {
-                    const descMatch = (tx.description || '').toLowerCase().includes(searchQuery);
-                    const noteMatch = (tx.note || '').toLowerCase().includes(searchQuery);
-                    if (!descMatch && !noteMatch) return false;
+                    const desc = (tx.description || '').toLowerCase();
+                    const note = (tx.note || '').toLowerCase();
+                    if (!desc.includes(searchQuery) && !note.includes(searchQuery)) return false;
                 }
                 return true;
             });
 
+            // Tính tổng thu/chi của danh sách đang lọc, còn Số Dư Quỹ luôn lấy số dư thực tế mới nhất
+            let sumInc = 0, sumExp = 0, cInc = 0, cExp = 0;
+            filtered.forEach(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'income') { sumInc += amt; cInc++; }
+                else { sumExp += amt; cExp++; }
+            });
+
+            const latestBalance = computedTransactions.length > 0 ? computedTransactions[0].runningBalance : 0;
+
+            document.getElementById('totalIncome').textContent = formatDisplayAmount(sumInc, '+');
+            document.getElementById('countIncome').textContent = `${cInc} khoản thu`;
+            document.getElementById('totalExpense').textContent = formatDisplayAmount(sumExp, '-');
+            document.getElementById('countExpense').textContent = `${cExp} khoản chi`;
+            document.getElementById('totalBalance').textContent = formatDisplayAmount(latestBalance, '');
             document.getElementById('recordCountBadge').textContent = `${filtered.length} mục`;
 
+            const desktopBody = document.getElementById('desktopTableBody');
+            const mobileList = document.getElementById('mobileCardList');
+
             if (filtered.length === 0) {
-                const emptyStateHTML = `
-                    <div class="py-12 px-4 text-center text-slate-400">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                            <i data-lucide="inbox" class="w-6 h-6"></i>
-                        </div>
-                        <p class="text-sm font-semibold text-slate-600">Chưa có giao dịch nào phù hợp</p>
-                        <p class="text-xs mt-1">${isAdmin ? 'Nhấn "Thêm Giao Dịch" để ghi nhận khoản thu chi đầu tiên.' : 'Dữ liệu sẽ hiển thị tại đây khi quản trị viên cập nhật.'}</p>
+                const emptyHTML = `
+                    <div class="py-10 px-4 text-center text-slate-400">
+                        <p class="text-sm font-bold text-slate-600">Chưa có giao dịch nào phù hợp</p>
+                        <p class="text-xs mt-1">${isAdmin ? 'Nhấn "Ghi Thu / Chi Mới" hoặc "Nhập Excel" để thêm dữ liệu.' : 'Dữ liệu sẽ hiển thị tại đây khi quản trị viên cập nhật.'}</p>
                     </div>
                 `;
-                desktopBody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}">${emptyStateHTML}</td></tr>`;
-                mobileList.innerHTML = emptyStateHTML;
-                lucide.createIcons();
+                desktopBody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}">${emptyHTML}</td></tr>`;
+                mobileList.innerHTML = emptyHTML;
                 return;
             }
 
-            // 1. Render Bảng Desktop (5 cột chuẩn: Ngày tháng | Nội dung | Tiền thu | Tiền chi | Còn lại)
+            // Bảng Desktop
             let tableHtml = '';
             filtered.forEach(tx => {
-                const isIncome = tx.type === 'income';
-                const incomeCell = isIncome ? `<span class="font-bold text-emerald-600 tabular-nums">+${formatCurrency(tx.amount)}</span>` : `<span class="text-slate-300">-</span>`;
-                const expenseCell = !isIncome ? `<span class="font-bold text-rose-600 tabular-nums">-${formatCurrency(tx.amount)}</span>` : `<span class="text-slate-300">-</span>`;
-                const balanceColor = tx.runningBalance < 0 ? 'text-rose-600' : 'text-slate-900';
+                const isInc = tx.type === 'income';
+                const thuCell = isInc ? `<span class="font-bold text-emerald-600 tabular-nums">${formatDisplayAmount(tx.amount, '+')}</span>` : `<span class="text-slate-300">-</span>`;
+                const chiCell = !isInc ? `<span class="font-bold text-rose-600 tabular-nums">${formatDisplayAmount(tx.amount, '-')}</span>` : `<span class="text-slate-300">-</span>`;
 
                 let adminCell = '';
                 if (isAdmin) {
                     adminCell = `
-                        <td class="px-4 py-3.5 whitespace-nowrap text-center">
-                            <div class="inline-flex items-center space-x-1">
-                                <button type="button" onclick="editTransaction('${tx.id}')" title="Sửa" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
-                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" title="Xóa" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                        <td class="px-4 py-3 text-center whitespace-nowrap no-print">
+                            <button type="button" onclick="editTransaction('${tx.id}')" class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                            <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </td>
                     `;
                 }
 
                 tableHtml += `
-                    <tr class="hover:bg-slate-50/90 transition">
-                        <td class="px-5 py-3.5 whitespace-nowrap text-slate-600 font-medium tabular-nums">${formatDateVN(tx.date)}</td>
-                        <td class="px-5 py-3.5">
-                            <div class="font-semibold text-slate-900">${escapeHTML(tx.description)}</div>
-                            ${tx.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHTML(tx.note)}</div>` : ''}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3 text-xs font-bold text-slate-400 tabular-nums">#${tx.stt}</td>
+                        <td class="px-4 py-3 text-slate-600 font-medium tabular-nums">${formatDateVN(tx.date)}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-slate-900">${escapeHTML(tx.description)}</div>
+                            ${tx.note ? `<div class="text-xs text-slate-500">${escapeHTML(tx.note)}</div>` : ''}
                         </td>
-                        <td class="px-5 py-3.5 whitespace-nowrap text-right">${incomeCell}</td>
-                        <td class="px-5 py-3.5 whitespace-nowrap text-right">${expenseCell}</td>
-                        <td class="px-5 py-3.5 whitespace-nowrap text-right font-extrabold ${balanceColor} bg-indigo-50/20 tabular-nums">${formatCurrency(tx.runningBalance)}</td>
+                        <td class="px-4 py-3 text-right">${thuCell}</td>
+                        <td class="px-4 py-3 text-right">${chiCell}</td>
+                        <td class="px-4 py-3 text-right font-extrabold text-slate-900 bg-slate-50/70 tabular-nums">${formatDisplayAmount(tx.runningBalance, '')}</td>
                         ${adminCell}
                     </tr>
                 `;
             });
             desktopBody.innerHTML = tableHtml;
 
-            // 2. Render Thẻ Giao Dịch Trên Mobile (Gọn gàng, dễ đọc như app ngân hàng)
+            // Thẻ Mobile (Giống hệt ảnh gốc với số thứ tự #66 ở góc trái và ngày 09/12/2026 ở góc phải)
             let cardsHtml = '';
             filtered.forEach(tx => {
-                const isIncome = tx.type === 'income';
-                const iconBg = isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600';
-                const iconName = isIncome ? 'arrow-down-left' : 'arrow-up-right';
-                const amountText = isIncome ? `+${formatCurrency(tx.amount)}` : `-${formatCurrency(tx.amount)}`;
-                const amountColor = isIncome ? 'text-emerald-600' : 'text-rose-600';
-                const balanceColor = tx.runningBalance < 0 ? 'text-rose-600' : 'text-slate-700';
+                const isInc = tx.type === 'income';
+                const badgeColor = isInc ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+                const amountColor = isInc ? 'text-emerald-600' : 'text-rose-600';
+                const amountStr = formatDisplayAmount(tx.amount, isInc ? '+' : '-');
 
-                let mobileAdminActions = '';
+                let adminBtns = '';
                 if (isAdmin) {
-                    mobileAdminActions = `
-                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-end space-x-2">
-                            <button type="button" onclick="editTransaction('${tx.id}')" class="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-lg active:scale-95 transition">
-                                <i data-lucide="edit-3" class="w-3.5 h-3.5 mr-1"></i> Sửa
-                            </button>
-                            <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" class="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-rose-600 bg-rose-50 rounded-lg active:scale-95 transition">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5 mr-1"></i> Xóa
-                            </button>
+                    adminBtns = `
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-end space-x-2 no-print">
+                            <button type="button" onclick="editTransaction('${tx.id}')" class="px-2.5 py-1 text-xs font-bold text-blue-700 bg-blue-50 rounded-lg">Sửa</button>
+                            <button type="button" onclick="confirmDeleteTransaction('${tx.id}')" class="px-2.5 py-1 text-xs font-bold text-rose-700 bg-rose-50 rounded-lg">Xóa</button>
                         </div>
                     `;
                 }
 
                 cardsHtml += `
-                    <div class="p-4 bg-white active:bg-slate-50 transition">
+                    <div class="p-4 bg-white">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-extrabold text-slate-400 tabular-nums">#${tx.stt}</span>
+                                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeColor}">${isInc ? 'THU' : 'CHI'}</span>
+                            </div>
+                            <span class="font-semibold text-slate-500 tabular-nums">${formatDateVN(tx.date)}</span>
+                        </div>
                         <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-start space-x-3 min-w-0">
-                                <div class="w-10 h-10 rounded-2xl ${iconBg} flex items-center justify-center shrink-0 mt-0.5">
-                                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-bold text-slate-900 leading-snug break-words">${escapeHTML(tx.description)}</p>
-                                    ${tx.note ? `<p class="text-xs text-slate-500 mt-0.5 break-words">${escapeHTML(tx.note)}</p>` : ''}
-                                    <p class="text-[11px] font-medium text-slate-400 mt-1 tabular-nums">${formatDateVN(tx.date)}</p>
-                                </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-900 leading-snug break-words">${escapeHTML(tx.description)}</p>
+                                ${tx.note ? `<p class="text-xs text-slate-500 mt-0.5 break-words">${escapeHTML(tx.note)}</p>` : ''}
                             </div>
                             <div class="text-right shrink-0">
-                                <p class="text-sm font-extrabold ${amountColor} tabular-nums">${amountText}</p>
-                                <p class="text-[11px] text-slate-400 mt-1 tabular-nums">Còn: <span class="font-bold ${balanceColor}">${formatCurrency(tx.runningBalance)}</span></p>
+                                <p class="text-base font-extrabold ${amountColor} tabular-nums">${amountStr}</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5 tabular-nums">Còn lại: <strong class="text-slate-700">${formatDisplayAmount(tx.runningBalance, '')}</strong></p>
                             </div>
                         </div>
-                        ${mobileAdminActions}
+                        ${adminBtns}
                     </div>
                 `;
             });
             mobileList.innerHTML = cardsHtml;
-
             lucide.createIcons();
         }
 
-        // Quản lý trạng thái Phân quyền Admin / Người xem
+        // Vẽ Biểu đồ cột Thu - Chi theo năm (Chart.js)
+        function renderYearlyChart() {
+            const canvas = document.getElementById('yearlyBarChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const yearMap = {};
+            allTransactions.forEach(tx => {
+                if (!tx.date || tx.date.length < 4) return;
+                const y = tx.date.substring(0, 4);
+                if (!yearMap[y]) yearMap[y] = { income: 0, expense: 0 };
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'income') yearMap[y].income += amt;
+                else yearMap[y].expense += amt;
+            });
+
+            let years = Object.keys(yearMap).sort();
+            if (years.length === 0) {
+                years = ['2023', '2024', '2025', '2026'];
+                years.forEach(y => yearMap[y] = { income: 0, expense: 0 });
+            }
+
+            const divisor = displayUnitMode === '000d' ? 1000 : 1;
+            const incomeData = years.map(y => Math.round(yearMap[y].income / divisor));
+            const expenseData = years.map(y => Math.round(yearMap[y].expense / divisor));
+
+            if (yearlyChartInstance) {
+                yearlyChartInstance.destroy();
+            }
+
+            yearlyChartInstance = new Chart(canvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: displayUnitMode === '000d' ? 'Tổng Thu (000đ)' : 'Tổng Thu (VNĐ)',
+                            data: incomeData,
+                            backgroundColor: '#22c55e',
+                            borderRadius: { topLeft: 6, topRight: 6 },
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.65
+                        },
+                        {
+                            label: displayUnitMode === '000d' ? 'Tổng Chi (000đ)' : 'Tổng Chi (VNĐ)',
+                            data: expenseData,
+                            backgroundColor: '#f43f5e',
+                            borderRadius: { topLeft: 6, topRight: 6 },
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.65
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    const val = new Intl.NumberFormat('vi-VN').format(ctx.parsed.y);
+                                    const suffix = displayUnitMode === '000d' ? ' (000đ)' : ' ₫';
+                                    return `${ctx.dataset.label}: ${val}${suffix}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Be Vietnam Pro', weight: '600', size: 12 }, color: '#475569' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            border: { display: false },
+                            grid: { color: '#e2e8f0' },
+                            ticks: {
+                                font: { family: 'Be Vietnam Pro', size: 11 },
+                                color: '#64748b',
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN').format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Phân quyền Admin
         function setAdminState(adminStatus) {
             isAdmin = adminStatus;
-            const roleBadge = document.getElementById('roleBadge');
+            const roleBadgeText = document.getElementById('roleBadgeText');
             const btnLogin = document.getElementById('btnAdminLogin');
             const btnLogout = document.getElementById('btnAdminLogout');
             const adminToolbar = document.getElementById('adminToolbar');
@@ -1071,8 +1078,7 @@
             const mobileFab = document.getElementById('mobileFabGroup');
 
             if (isAdmin) {
-                roleBadge.className = 'inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200';
-                roleBadge.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5 mr-1 text-indigo-600"></i><span>Admin</span>';
+                roleBadgeText.textContent = 'Chế độ: Quản trị viên';
                 btnLogin.classList.add('hidden');
                 btnLogout.classList.remove('hidden');
                 adminToolbar.classList.remove('hidden');
@@ -1080,8 +1086,7 @@
                 btnEditName.classList.remove('hidden');
                 mobileFab.classList.remove('hidden');
             } else {
-                roleBadge.className = 'inline-flex items-center px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200/80';
-                roleBadge.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5 mr-1 text-slate-500"></i><span>Chỉ xem</span>';
+                roleBadgeText.textContent = 'Chế độ: Chỉ xem';
                 btnLogin.classList.remove('hidden');
                 btnLogout.classList.add('hidden');
                 adminToolbar.classList.add('hidden');
@@ -1089,11 +1094,10 @@
                 btnEditName.classList.add('hidden');
                 mobileFab.classList.add('hidden');
             }
-            lucide.createIcons();
-            renderTableAndCards();
+            renderFilteredView();
         }
 
-        // Các hàm mở/đóng Modal
+        // Modals
         window.openTransactionModal = function() {
             if (!isAdmin) return;
             document.getElementById('editTxId').value = '';
@@ -1102,18 +1106,13 @@
             document.getElementById('transactionForm').reset();
             document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
             document.getElementById('transactionModal').classList.remove('hidden');
-            lucide.createIcons({ root: document.getElementById('transactionModal') });
         };
-
-        window.closeTransactionModal = function() {
-            document.getElementById('transactionModal').classList.add('hidden');
-        };
+        window.closeTransactionModal = () => document.getElementById('transactionModal').classList.add('hidden');
 
         window.editTransaction = function(id) {
             if (!isAdmin) return;
             const tx = allTransactions.find(item => item.id === id);
             if (!tx) return;
-
             document.getElementById('editTxId').value = tx.id;
             document.getElementById('txModalTitle').textContent = 'Chỉnh Sửa Giao Dịch';
             document.getElementById('btnSubmitTxText').textContent = 'Cập Nhật';
@@ -1122,9 +1121,7 @@
             document.getElementById('txAmount').value = formatNumberInput(String(tx.amount));
             document.getElementById('txDescription').value = tx.description || '';
             document.getElementById('txNote').value = tx.note || '';
-
             document.getElementById('transactionModal').classList.remove('hidden');
-            lucide.createIcons({ root: document.getElementById('transactionModal') });
         };
 
         window.confirmDeleteTransaction = function(id) {
@@ -1132,25 +1129,15 @@
             const tx = allTransactions.find(item => item.id === id);
             if (!tx) return;
             deletingTxId = id;
-            document.getElementById('deleteTxName').textContent = `"${tx.description}" (${formatCurrency(tx.amount)})`;
+            document.getElementById('deleteTxName').textContent = `"${tx.description}" (${formatFullVnd(tx.amount)})`;
             document.getElementById('deleteModal').classList.remove('hidden');
         };
-
-        window.closeDeleteModal = function() {
-            deletingTxId = null;
-            document.getElementById('deleteModal').classList.add('hidden');
-        };
-
-        window.closeAdminModal = function() {
-            document.getElementById('adminModal').classList.add('hidden');
-        };
-
-        window.closeSettingsModal = function() {
-            document.getElementById('settingsModal').classList.add('hidden');
-        };
+        window.closeDeleteModal = () => { deletingTxId = null; document.getElementById('deleteModal').classList.add('hidden'); };
+        window.closeAdminModal = () => document.getElementById('adminModal').classList.add('hidden');
+        window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
 
         // ==========================================
-        // TÍNH NĂNG NHẬP DỮ LIỆU TỪ EXCEL (.XLSX/.CSV)
+        // NHẬP EXCEL (.XLSX, .XLS, .CSV)
         // ==========================================
         let parsedExcelRows = [];
 
@@ -1158,48 +1145,29 @@
             if (!isAdmin) return;
             parsedExcelRows = [];
             document.getElementById('excelFileInput').value = '';
-            document.getElementById('selectedFileName').textContent = 'Nhấn để chọn file hoặc kéo thả file Excel vào đây';
+            document.getElementById('selectedFileName').textContent = 'Nhấn để chọn file Excel (.xlsx, .xls, .csv)';
             document.getElementById('importPreviewSection').classList.add('hidden');
             document.getElementById('excelPasswordAlert').classList.add('hidden');
             document.getElementById('pasteExcelBox').classList.add('hidden');
             document.getElementById('pasteExcelTextarea').value = '';
             document.getElementById('btnConfirmImport').disabled = true;
-            document.getElementById('btnConfirmImportText').textContent = 'Xác nhận nhập vào sổ quỹ';
             document.getElementById('importModal').classList.remove('hidden');
             lucide.createIcons({ root: document.getElementById('importModal') });
         };
+        window.closeImportModal = () => document.getElementById('importModal').classList.add('hidden');
 
-        window.closeImportModal = function() {
-            document.getElementById('importModal').classList.add('hidden');
-        };
-
-        // Chuyển đổi ngày từ Excel (hỗ trợ cả serial number của Excel và chuỗi DD/MM/YYYY, YYYY-MM-DD)
         function normalizeExcelDate(rawVal) {
             if (!rawVal) return new Date().toISOString().split('T')[0];
-
-            // Nếu là số serial date của Excel (ví dụ 45658)
             if (typeof rawVal === 'number' && rawVal > 20000 && rawVal < 100000) {
                 const utcDays = Math.floor(rawVal - 25569);
-                const utcValue = utcDays * 86400;
-                const dateInfo = new Date(utcValue * 1000);
-                if (!isNaN(dateInfo.getTime())) {
-                    return dateInfo.toISOString().split('T')[0];
-                }
+                const dateInfo = new Date(utcDays * 86400 * 1000);
+                if (!isNaN(dateInfo.getTime())) return dateInfo.toISOString().split('T')[0];
             }
-
             const str = String(rawVal).trim();
-            // Định dạng YYYY-MM-DD hoặc YYYY/MM/DD
             const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-            if (isoMatch) {
-                return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
-            }
-
-            // Định dạng DD/MM/YYYY hoặc DD-MM-YYYY
+            if (isoMatch) return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
             const vnMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-            if (vnMatch) {
-                return `${vnMatch[3]}-${vnMatch[2].padStart(2, '0')}-${vnMatch[1].padStart(2, '0')}`;
-            }
-
+            if (vnMatch) return `${vnMatch[3]}-${vnMatch[2].padStart(2, '0')}-${vnMatch[1].padStart(2, '0')}`;
             return new Date().toISOString().split('T')[0];
         }
 
@@ -1215,7 +1183,8 @@
             const validItems = [];
             if (!rows || rows.length === 0) return validItems;
 
-            // Tự động dò dòng tiêu đề trong 10 dòng đầu tiên
+            const unitScale = Number(document.querySelector('input[name="excelUnitScale"]:checked')?.value || 1);
+
             let headerRowIdx = -1;
             let colDate = -1, colDesc = -1, colIncome = -1, colExpense = -1, colNote = -1, colAmount = -1, colType = -1;
 
@@ -1223,80 +1192,51 @@
                 const row = rows[r];
                 if (!Array.isArray(row)) continue;
                 const lowerCells = row.map(c => String(c || '').toLowerCase().trim());
-
-                const hasDesc = lowerCells.findIndex(c => c.includes('nội dung') || c.includes('noi dung') || c.includes('diễn giải') || c.includes('dien giai') || c.includes('khoản'));
-                const hasIncOrExp = lowerCells.findIndex(c => c.includes('thu') || c.includes('chi') || c.includes('số tiền') || c.includes('so tien'));
+                const hasDesc = lowerCells.findIndex(c => c.includes('nội dung') || c.includes('noi dung') || c.includes('diễn giải') || c.includes('khoản'));
+                const hasIncOrExp = lowerCells.findIndex(c => c.includes('thu') || c.includes('chi') || c.includes('số tiền'));
 
                 if (hasDesc !== -1 || hasIncOrExp !== -1) {
                     headerRowIdx = r;
                     colDate = lowerCells.findIndex(c => c.includes('ngày') || c.includes('ngay') || c.includes('thời gian'));
                     colDesc = hasDesc !== -1 ? hasDesc : 1;
-                    colIncome = lowerCells.findIndex(c => c === 'thu' || c.includes('tiền thu') || c.includes('tien thu') || c.includes('thu (+)'));
-                    colExpense = lowerCells.findIndex(c => c === 'chi' || c.includes('tiền chi') || c.includes('tien chi') || c.includes('chi (-)'));
-                    colNote = lowerCells.findIndex(c => c.includes('ghi chú') || c.includes('ghi chu') || c.includes('người'));
+                    colIncome = lowerCells.findIndex(c => c === 'thu' || c.includes('tiền thu') || c.includes('tien thu'));
+                    colExpense = lowerCells.findIndex(c => c === 'chi' || c.includes('tiền chi') || c.includes('tien chi'));
+                    colNote = lowerCells.findIndex(c => c.includes('ghi chú') || c.includes('ghi chu'));
                     colAmount = lowerCells.findIndex(c => c.includes('số tiền') || c.includes('so tien'));
                     colType = lowerCells.findIndex(c => c.includes('loại') || c.includes('loai'));
                     break;
                 }
             }
 
-            // Nếu không thấy dòng tiêu đề chuẩn, dùng bố cục mặc định 5 cột: [Ngày, Nội dung, Thu, Chi, Ghi chú]
             const startRow = headerRowIdx !== -1 ? headerRowIdx + 1 : 0;
             if (headerRowIdx === -1) {
-                colDate = 0;
-                colDesc = 1;
-                colIncome = 2;
-                colExpense = 3;
-                colNote = 4;
+                colDate = 0; colDesc = 1; colIncome = 2; colExpense = 3; colNote = 4;
             }
 
             for (let i = startRow; i < rows.length; i++) {
                 const row = rows[i];
                 if (!Array.isArray(row) || row.length === 0) continue;
-
                 const desc = colDesc !== -1 ? String(row[colDesc] || '').trim() : '';
                 if (!desc) continue;
 
-                // Bỏ qua các dòng tổng cộng cuối bảng Excel
                 const lowerDesc = desc.toLowerCase();
-                if (lowerDesc.startsWith('tổng cộng') || lowerDesc.startsWith('tong cong') || lowerDesc === 'tổng' || lowerDesc === 'số dư cuối kỳ') {
-                    continue;
-                }
+                if (lowerDesc.startsWith('tổng cộng') || lowerDesc.startsWith('tong cong') || lowerDesc === 'tổng' || lowerDesc === 'số dư cuối kỳ') continue;
 
                 const dateStr = colDate !== -1 ? normalizeExcelDate(row[colDate]) : new Date().toISOString().split('T')[0];
                 const noteStr = (colNote !== -1 && row[colNote]) ? String(row[colNote]).trim() : '';
+                const incVal = (colIncome !== -1 ? parseNumericCell(row[colIncome]) : 0) * unitScale;
+                const expVal = (colExpense !== -1 ? parseNumericCell(row[colExpense]) : 0) * unitScale;
 
-                const incVal = colIncome !== -1 ? parseNumericCell(row[colIncome]) : 0;
-                const expVal = colExpense !== -1 ? parseNumericCell(row[colExpense]) : 0;
+                if (incVal > 0) validItems.push({ date: dateStr, type: 'income', amount: incVal, description: desc, note: noteStr });
+                if (expVal > 0) validItems.push({ date: dateStr, type: 'expense', amount: expVal, description: desc, note: noteStr });
 
-                if (incVal > 0) {
-                    validItems.push({
-                        date: dateStr,
-                        type: 'income',
-                        amount: incVal,
-                        description: desc,
-                        note: noteStr
-                    });
-                }
-                if (expVal > 0) {
-                    validItems.push({
-                        date: dateStr,
-                        type: 'expense',
-                        amount: expVal,
-                        description: desc,
-                        note: noteStr
-                    });
-                }
-
-                // Hỗ trợ trường hợp file Excel dùng 1 cột "Số tiền" + 1 cột "Loại (Thu/Chi)"
                 if (incVal === 0 && expVal === 0 && colAmount !== -1) {
-                    const singleAmt = parseNumericCell(row[colAmount]);
+                    const singleAmt = parseNumericCell(row[colAmount]) * unitScale;
                     if (singleAmt > 0) {
                         const rawType = colType !== -1 ? String(row[colType] || '').toLowerCase() : '';
-                        const detectedType = rawType.includes('chi') ? 'expense' : 'income';
                         validItems.push({
                             date: dateStr,
-                            type: detectedType,
+                            type: rawType.includes('chi') ? 'expense' : 'income',
                             amount: singleAmt,
                             description: desc,
                             note: noteStr
@@ -1304,7 +1244,6 @@
                     }
                 }
             }
-
             return validItems;
         }
 
@@ -1319,7 +1258,7 @@
             if (items.length === 0) {
                 previewSection.classList.add('hidden');
                 btnConfirm.disabled = true;
-                showToast("Không tìm thấy dòng thu/chi hợp lệ nào trong dữ liệu!", "error");
+                showToast("Không tìm thấy dòng dữ liệu thu/chi hợp lệ!", "error");
                 return;
             }
 
@@ -1329,31 +1268,22 @@
                 const isInc = item.type === 'income';
                 html += `
                     <tr>
-                        <td class="px-3 py-2 whitespace-nowrap text-slate-600 tabular-nums">${formatDateVN(item.date)}</td>
-                        <td class="px-3 py-2 font-medium text-slate-900">
-                            ${escapeHTML(item.description)}
-                            ${item.note ? `<span class="block text-[11px] text-slate-400">${escapeHTML(item.note)}</span>` : ''}
-                        </td>
-                        <td class="px-3 py-2 text-right font-bold text-emerald-600 tabular-nums">${isInc ? '+' + formatCurrency(item.amount) : '-'}</td>
-                        <td class="px-3 py-2 text-right font-bold text-rose-600 tabular-nums">${!isInc ? '-' + formatCurrency(item.amount) : '-'}</td>
+                        <td class="px-3 py-2 text-slate-600 tabular-nums">${formatDateVN(item.date)}</td>
+                        <td class="px-3 py-2 font-semibold text-slate-900">${escapeHTML(item.description)}</td>
+                        <td class="px-3 py-2 text-right font-bold text-emerald-600 tabular-nums">${isInc ? '+' + formatFullVnd(item.amount) : '-'}</td>
+                        <td class="px-3 py-2 text-right font-bold text-rose-600 tabular-nums">${!isInc ? '-' + formatFullVnd(item.amount) : '-'}</td>
                     </tr>
                 `;
             });
-            if (items.length > 100) {
-                html += `<tr><td colspan="4" class="px-3 py-2 text-center text-slate-400 italic">... và ${items.length - 100} giao dịch khác ...</td></tr>`;
-            }
-
             previewBody.innerHTML = html;
             previewSection.classList.remove('hidden');
             btnConfirm.disabled = false;
             btnText.textContent = `Nhập ${items.length} giao dịch vào sổ`;
         }
 
-        // Xử lý khi chọn file Excel (.xlsx, .xls, .csv)
         document.getElementById('excelFileInput').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
-
             document.getElementById('selectedFileName').textContent = `Đã chọn: ${file.name}`;
             document.getElementById('excelPasswordAlert').classList.add('hidden');
 
@@ -1362,143 +1292,91 @@
                 try {
                     const data = new Uint8Array(evt.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
                     const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-                    const validItems = processRawMatrixRows(matrix);
-                    displayParsedExcelPreview(validItems);
+                    displayParsedExcelPreview(processRawMatrixRows(matrix));
                 } catch (err) {
-                    console.error("Lỗi đọc Excel:", err);
-                    const errMsg = String(err && err.message ? err.message : err).toLowerCase();
-                    if (errMsg.includes('password') || errMsg.includes('encrypt') || errMsg.includes('unsupported file')) {
+                    const errMsg = String(err?.message || err).toLowerCase();
+                    if (errMsg.includes('password') || errMsg.includes('encrypt') || errMsg.includes('unsupported')) {
                         document.getElementById('excelPasswordAlert').classList.remove('hidden');
                         document.getElementById('pasteExcelBox').classList.remove('hidden');
-                        document.getElementById('importPreviewSection').classList.add('hidden');
-                        document.getElementById('btnConfirmImport').disabled = true;
-                        lucide.createIcons({ root: document.getElementById('excelPasswordAlert') });
-                        showToast("File Excel đang đặt mật khẩu! Hãy dùng tính năng Dán dữ liệu bên dưới.", "error");
+                        showToast("File Excel đang đặt mật khẩu! Hãy Copy và Dán vào ô bên dưới.", "error");
                     } else {
-                        showToast("Không đọc được file này. Hãy thử tải file Excel mẫu hoặc dùng tính năng Dán dữ liệu.", "error");
+                        showToast("Không đọc được file Excel này!", "error");
                     }
                 }
             };
             reader.readAsArrayBuffer(file);
         });
 
-        // Bật/tắt ô dán trực tiếp dữ liệu từ Excel
         document.getElementById('btnTogglePasteExcel').addEventListener('click', () => {
-            const box = document.getElementById('pasteExcelBox');
-            box.classList.toggle('hidden');
-            if (!box.classList.contains('hidden')) {
-                document.getElementById('pasteExcelTextarea').focus();
-            }
+            document.getElementById('pasteExcelBox').classList.toggle('hidden');
         });
 
-        // Đọc dữ liệu văn bản dán trực tiếp từ Excel (phân tách bằng Tab)
         document.getElementById('btnParsePastedText').addEventListener('click', () => {
             const rawText = document.getElementById('pasteExcelTextarea').value.trim();
-            if (!rawText) {
-                showToast("Vui lòng dán dữ liệu bạn đã Copy từ Excel vào ô trống!", "error");
-                return;
-            }
-            const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== '');
-            const matrix = lines.map(line => line.split('\t'));
-            const validItems = processRawMatrixRows(matrix);
-            displayParsedExcelPreview(validItems);
+            if (!rawText) return showToast("Vui lòng dán dữ liệu đã Copy từ Excel!", "error");
+            const matrix = rawText.split(/\r?\n/).filter(l => l.trim() !== '').map(line => line.split('\t'));
+            displayParsedExcelPreview(processRawMatrixRows(matrix));
         });
 
-        // Tải file Excel mẫu chuẩn để người dùng tham khảo
         document.getElementById('btnDownloadSampleExcel').addEventListener('click', () => {
             if (typeof XLSX === 'undefined') return;
             const sampleRows = [
                 ['Ngày tháng', 'Nội dung thu chi', 'Tiền Thu', 'Tiền Chi', 'Ghi chú'],
-                ['01/12/2026', 'Thu quỹ tổ đầu tháng 12', 2500000, '', '25 thành viên đóng'],
-                ['05/12/2026', 'Chi mua nước và bánh kẹo họp tổ', '', 320000, 'Chị Lan mua'],
-                ['10/12/2026', 'Thu tiền ủng hộ quỹ khuyến học', 1500000, '', 'Bác Minh ủng hộ']
+                ['01/12/2026', 'Thu tiền quỹ tổ năm 2026', 2500000, '', '25 thành viên đóng'],
+                ['05/12/2026', 'Chi mua nước và bánh kẹo họp tổ', '', 320000, 'Chị Lan mua']
             ];
             const ws = XLSX.utils.aoa_to_sheet(sampleRows);
-            ws['!cols'] = [{ wch: 14 }, { wch: 36 }, { wch: 15 }, { wch: 15 }, { wch: 24 }];
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Mau_Nhap_Quy');
-            XLSX.writeFile(wb, 'File_Mau_Nhap_So_Quy.xlsx');
-            showToast("Đã tải file Excel mẫu về máy!", "success");
+            XLSX.utils.book_append_sheet(wb, ws, 'Mau_So_Quy');
+            XLSX.writeFile(wb, 'File_Mau_So_Quy.xlsx');
         });
 
-        // Xác nhận nhập toàn bộ dữ liệu Excel vào cơ sở dữ liệu
         document.getElementById('btnConfirmImport').addEventListener('click', async () => {
             if (!isAdmin || parsedExcelRows.length === 0) return;
-
             const btn = document.getElementById('btnConfirmImport');
             const btnText = document.getElementById('btnConfirmImportText');
             const mode = document.querySelector('input[name="importMode"]:checked').value;
 
             btn.disabled = true;
-            btnText.textContent = 'Đang lưu dữ liệu...';
+            btnText.textContent = 'Đang lưu...';
 
             try {
                 const nowBase = Date.now();
                 if (db && currentUser) {
                     const txColRef = collection(db, 'artifacts', appId, 'public', 'data', 'fund_transactions');
-
-                    // Nếu chọn thay thế toàn bộ sổ cũ -> xóa dữ liệu cũ trước
                     if (mode === 'replace' && allTransactions.length > 0) {
                         for (const oldTx of allTransactions) {
                             await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fund_transactions', oldTx.id));
                         }
                     }
-
-                    // Thêm từng giao dịch mới theo thứ tự
                     for (let i = 0; i < parsedExcelRows.length; i++) {
-                        const item = parsedExcelRows[i];
-                        await addDoc(txColRef, {
-                            date: item.date,
-                            type: item.type,
-                            amount: item.amount,
-                            description: item.description,
-                            note: item.note || '',
-                            createdAt: nowBase + i
-                        });
+                        await addDoc(txColRef, { ...parsedExcelRows[i], createdAt: nowBase + i });
                     }
                 } else {
-                    if (mode === 'replace') {
-                        allTransactions = [];
-                    }
-                    parsedExcelRows.forEach((item, idx) => {
-                        allTransactions.push({
-                            id: 'local_' + (nowBase + idx),
-                            date: item.date,
-                            type: item.type,
-                            amount: item.amount,
-                            description: item.description,
-                            note: item.note || '',
-                            createdAt: nowBase + idx
-                        });
-                    });
+                    if (mode === 'replace') allTransactions = [];
+                    parsedExcelRows.forEach((item, idx) => allTransactions.push({ id: 'local_' + (nowBase + idx), ...item, createdAt: nowBase + idx }));
                     saveFallbackLocalData();
                     processAndRenderData();
                 }
-
-                showToast(`Đã nhập thành công ${parsedExcelRows.length} giao dịch từ Excel!`, "success");
+                showToast(`Đã nhập ${parsedExcelRows.length} giao dịch thành công!`);
                 closeImportModal();
             } catch (err) {
-                console.error("Lỗi khi nhập Excel:", err);
-                showToast("Có lỗi xảy ra khi lưu dữ liệu Excel!", "error");
+                showToast("Có lỗi khi lưu dữ liệu Excel!", "error");
                 btn.disabled = false;
                 btnText.textContent = `Nhập ${parsedExcelRows.length} giao dịch vào sổ`;
             }
         });
 
-        // Định dạng số tiền tự động khi nhập liệu
+        // Lưu / Sửa / Xóa giao dịch
         document.getElementById('txAmount').addEventListener('input', (e) => {
             e.target.value = formatNumberInput(e.target.value);
         });
 
-        // Gửi Form Thêm / Sửa giao dịch
         document.getElementById('transactionForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!isAdmin) return;
-
             const editId = document.getElementById('editTxId').value;
             const date = document.getElementById('txDate').value;
             const type = document.querySelector('input[name="txType"]:checked').value;
@@ -1507,91 +1385,56 @@
             const note = document.getElementById('txNote').value.trim();
 
             if (!date || amount <= 0 || !description) {
-                showToast("Vui lòng nhập đầy đủ ngày, nội dung và số tiền hợp lệ!", "error");
-                return;
+                return showToast("Vui lòng nhập đầy đủ thông tin!", "error");
             }
-
-            const btnSubmit = document.getElementById('btnSubmitTx');
-            btnSubmit.disabled = true;
 
             try {
                 if (db && currentUser) {
                     if (editId) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'fund_transactions', editId);
-                        await updateDoc(docRef, {
-                            date,
-                            type,
-                            amount,
-                            description,
-                            note,
-                            updatedAt: Date.now()
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fund_transactions', editId), {
+                            date, type, amount, description, note, updatedAt: Date.now()
                         });
                         showToast("Đã cập nhật giao dịch!");
                     } else {
-                        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'fund_transactions');
-                        await addDoc(colRef, {
-                            date,
-                            type,
-                            amount,
-                            description,
-                            note,
-                            createdAt: Date.now()
+                        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'fund_transactions'), {
+                            date, type, amount, description, note, createdAt: Date.now()
                         });
                         showToast("Đã lưu giao dịch mới!");
                     }
                 } else {
                     if (editId) {
                         const idx = allTransactions.findIndex(t => t.id === editId);
-                        if (idx !== -1) {
-                            allTransactions[idx] = { ...allTransactions[idx], date, type, amount, description, note };
-                        }
+                        if (idx !== -1) allTransactions[idx] = { ...allTransactions[idx], date, type, amount, description, note };
                     } else {
-                        allTransactions.push({
-                            id: 'local_' + Date.now(),
-                            date,
-                            type,
-                            amount,
-                            description,
-                            note,
-                            createdAt: Date.now()
-                        });
+                        allTransactions.push({ id: 'local_' + Date.now(), date, type, amount, description, note, createdAt: Date.now() });
                     }
                     saveFallbackLocalData();
                     processAndRenderData();
                     showToast("Đã lưu giao dịch!");
                 }
-
                 closeTransactionModal();
             } catch (err) {
-                console.error("Lỗi lưu giao dịch:", err);
-                showToast("Có lỗi xảy ra khi lưu dữ liệu!", "error");
-            } finally {
-                btnSubmit.disabled = false;
+                showToast("Lỗi khi lưu dữ liệu!", "error");
             }
         });
 
-        // Xác nhận xóa giao dịch
         document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
             if (!isAdmin || !deletingTxId) return;
             try {
                 if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'fund_transactions', deletingTxId);
-                    await deleteDoc(docRef);
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fund_transactions', deletingTxId));
                 } else {
                     allTransactions = allTransactions.filter(t => t.id !== deletingTxId);
                     saveFallbackLocalData();
                     processAndRenderData();
                 }
-                showToast("Đã xóa giao dịch thành công!");
-            } catch (err) {
-                console.error("Lỗi xóa:", err);
-                showToast("Không thể xóa giao dịch!", "error");
+                showToast("Đã xóa giao dịch!");
             } finally {
                 closeDeleteModal();
             }
         });
 
-        // Nút mở Modal Quản trị
+        // Đăng nhập & Thiết lập PIN
         document.getElementById('btnAdminLogin').addEventListener('click', () => {
             const modal = document.getElementById('adminModal');
             const setupForm = document.getElementById('setupAdminForm');
@@ -1604,81 +1447,57 @@
                 loginForm.classList.add('hidden');
                 document.getElementById('setupFundName').value = fundConfig.fundName;
             } else {
-                title.textContent = 'Đăng Nhập Quản Trị Viên';
+                title.textContent = 'Đăng Nhập Quản Trị';
                 setupForm.classList.add('hidden');
                 loginForm.classList.remove('hidden');
                 document.getElementById('loginPinInput').value = '';
             }
             modal.classList.remove('hidden');
-            setTimeout(() => {
-                const focusTarget = !fundConfig.adminPin ? document.getElementById('newAdminPin') : document.getElementById('loginPinInput');
-                if (focusTarget) focusTarget.focus();
-            }, 100);
         });
 
-        // Thiết lập PIN lần đầu
         document.getElementById('setupAdminForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const fName = document.getElementById('setupFundName').value.trim() || 'SỔ QUỸ TỔ NGUỒN QUẾ DƯƠNG';
+            const fName = document.getElementById('setupFundName').value.trim() || 'SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG';
             const pin1 = document.getElementById('newAdminPin').value.trim();
             const pin2 = document.getElementById('confirmAdminPin').value.trim();
 
-            if (!/^\d{4,8}$/.test(pin1)) {
-                showToast("Mã PIN phải gồm từ 4 đến 8 chữ số!", "error");
-                return;
-            }
-            if (pin1 !== pin2) {
-                showToast("Mã PIN xác nhận không khớp!", "error");
-                return;
+            if (!/^\d{4,8}$/.test(pin1)) return showToast("Mã PIN phải gồm 4-8 chữ số!", "error");
+            if (pin1 !== pin2) return showToast("Mã PIN xác nhận không khớp!", "error");
+
+            fundConfig.fundName = fName;
+            fundConfig.adminPin = pin1;
+
+            if (db && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fund_settings', 'main'), {
+                    fundName: fName, adminPin: pin1, updatedAt: Date.now()
+                });
+            } else {
+                saveFallbackLocalData();
             }
 
-            try {
-                fundConfig.fundName = fName;
-                fundConfig.adminPin = pin1;
-
-                if (db && currentUser) {
-                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'fund_settings', 'main');
-                    await setDoc(settingsDocRef, {
-                        fundName: fName,
-                        adminPin: pin1,
-                        updatedAt: Date.now()
-                    });
-                } else {
-                    saveFallbackLocalData();
-                }
-
-                document.getElementById('fundNameTitle').textContent = fName;
-                setAdminState(true);
-                closeAdminModal();
-                showToast("Đã thiết lập mã PIN và mở khóa Quản trị!");
-            } catch (err) {
-                console.error("Lỗi lưu cấu hình:", err);
-                showToast("Lỗi khi lưu thiết lập!", "error");
-            }
+            document.getElementById('fundNameTitle').textContent = fName;
+            setAdminState(true);
+            closeAdminModal();
+            showToast("Đã thiết lập và mở khóa Quản trị!");
         });
 
-        // Đăng nhập Admin
         document.getElementById('loginAdminForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const enteredPin = document.getElementById('loginPinInput').value.trim();
-            if (enteredPin === fundConfig.adminPin) {
+            if (document.getElementById('loginPinInput').value.trim() === fundConfig.adminPin) {
                 setAdminState(true);
                 closeAdminModal();
-                showToast("Đã mở khóa quyền Quản trị viên!");
+                showToast("Đã mở khóa quyền Quản trị!");
             } else {
                 showToast("Mã PIN không chính xác!", "error");
                 document.getElementById('loginPinInput').value = '';
-                document.getElementById('loginPinInput').focus();
             }
         });
 
-        // Thoát chế độ Admin
         document.getElementById('btnAdminLogout').addEventListener('click', () => {
             setAdminState(false);
-            showToast("Đã khóa chế độ chỉnh sửa (Chuyển về Chỉ xem)", "info");
+            showToast("Đã chuyển về chế độ Chỉ xem", "info");
         });
 
-        // Mở Modal Cài đặt Quỹ
         document.getElementById('btnEditFundName').addEventListener('click', () => {
             if (!isAdmin) return;
             document.getElementById('editFundNameInput').value = fundConfig.fundName;
@@ -1688,156 +1507,69 @@
 
         document.getElementById('settingsForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!isAdmin) return;
             const newName = document.getElementById('editFundNameInput').value.trim();
             const newPin = document.getElementById('editNewPinInput').value.trim();
-
             if (!newName) return;
-            if (newPin && !/^\d{4,8}$/.test(newPin)) {
-                showToast("Mã PIN mới phải từ 4 đến 8 chữ số!", "error");
-                return;
-            }
+            if (newPin && !/^\d{4,8}$/.test(newPin)) return showToast("Mã PIN mới phải gồm 4-8 số!", "error");
 
-            try {
-                fundConfig.fundName = newName;
-                if (newPin) fundConfig.adminPin = newPin;
+            fundConfig.fundName = newName;
+            if (newPin) fundConfig.adminPin = newPin;
 
-                if (db && currentUser) {
-                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'fund_settings', 'main');
-                    await setDoc(settingsDocRef, {
-                        fundName: fundConfig.fundName,
-                        adminPin: fundConfig.adminPin,
-                        updatedAt: Date.now()
-                    });
-                } else {
-                    saveFallbackLocalData();
-                }
-
-                document.getElementById('fundNameTitle').textContent = fundConfig.fundName;
-                closeSettingsModal();
-                showToast("Đã cập nhật thông tin Sổ Quỹ!");
-            } catch (err) {
-                showToast("Lỗi khi cập nhật cài đặt!", "error");
-            }
-        });
-
-        // Sự kiện bộ lọc Tab & Tìm kiếm
-        document.querySelectorAll('.filter-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.filter-tab').forEach(b => {
-                    b.classList.remove('bg-white', 'text-slate-900', 'shadow-2xs');
-                    b.classList.add('text-slate-600');
+            if (db && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fund_settings', 'main'), {
+                    fundName: fundConfig.fundName, adminPin: fundConfig.adminPin, updatedAt: Date.now()
                 });
-                btn.classList.add('bg-white', 'text-slate-900', 'shadow-2xs');
-                btn.classList.remove('text-slate-600');
-                currentTabFilter = btn.getAttribute('data-filter');
-                renderTableAndCards();
-            });
+            } else {
+                saveFallbackLocalData();
+            }
+            document.getElementById('fundNameTitle').textContent = fundConfig.fundName;
+            closeSettingsModal();
+            showToast("Đã lưu thay đổi!");
         });
 
-        document.getElementById('searchInput').addEventListener('input', renderTableAndCards);
-        document.getElementById('filterMonth').addEventListener('change', renderTableAndCards);
+        // Bộ lọc & Xuất Excel
+        document.getElementById('filterType').addEventListener('change', renderFilteredView);
+        document.getElementById('filterYear').addEventListener('change', renderFilteredView);
+        document.getElementById('filterMonth').addEventListener('change', renderFilteredView);
+        document.getElementById('searchInput').addEventListener('input', renderFilteredView);
 
-        // Xuất dữ liệu ra file Excel (.xlsx) chuyên nghiệp bằng SheetJS
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+            document.getElementById('filterType').value = 'all';
+            document.getElementById('filterYear').value = 'all';
+            document.getElementById('filterMonth').value = 'all';
+            document.getElementById('searchInput').value = '';
+            renderFilteredView();
+        });
+
         document.getElementById('btnExportExcel').addEventListener('click', () => {
-            if (computedTransactions.length === 0) {
-                showToast("Chưa có dữ liệu giao dịch để xuất file!", "info");
-                return;
-            }
-
+            if (computedTransactions.length === 0) return showToast("Chưa có dữ liệu để xuất!", "info");
             const exportAsc = [...computedTransactions].reverse();
-            let sumThu = 0;
-            let sumChi = 0;
-
+            let sumThu = 0, sumChi = 0;
             const sheetData = [
                 [fundConfig.fundName.toUpperCase()],
-                [`Ngày xuất báo cáo: ${new Date().toLocaleDateString('vi-VN')}`],
+                [`Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
                 [],
                 ['STT', 'Ngày tháng', 'Nội dung thu chi', 'Tiền Thu (VNĐ)', 'Tiền Chi (VNĐ)', 'Còn lại (VNĐ)', 'Ghi chú']
             ];
-
-            exportAsc.forEach((tx, index) => {
+            exportAsc.forEach((tx, idx) => {
                 const isInc = tx.type === 'income';
-                const thu = isInc ? (Number(tx.amount) || 0) : 0;
-                const chi = !isInc ? (Number(tx.amount) || 0) : 0;
-                sumThu += thu;
-                sumChi += chi;
-
-                sheetData.push([
-                    index + 1,
-                    formatDateVN(tx.date),
-                    tx.description || '',
-                    thu || '',
-                    chi || '',
-                    Number(tx.runningBalance) || 0,
-                    tx.note || ''
-                ]);
+                const thu = isInc ? Number(tx.amount) : 0;
+                const chi = !isInc ? Number(tx.amount) : 0;
+                sumThu += thu; sumChi += chi;
+                sheetData.push([idx + 1, formatDateVN(tx.date), tx.description, thu || '', chi || '', tx.runningBalance, tx.note || '']);
             });
+            sheetData.push(['', '', 'TỔNG CỘNG', sumThu, sumChi, sumThu - sumChi, '']);
 
-            const finalBalance = sumThu - sumChi;
-            sheetData.push([
-                '',
-                '',
-                'TỔNG CỘNG',
-                sumThu,
-                sumChi,
-                finalBalance,
-                ''
-            ]);
-
-            if (typeof XLSX !== 'undefined') {
-                const ws = XLSX.utils.aoa_to_sheet(sheetData);
-                ws['!cols'] = [
-                    { wch: 6 },
-                    { wch: 14 },
-                    { wch: 40 },
-                    { wch: 18 },
-                    { wch: 18 },
-                    { wch: 20 },
-                    { wch: 25 }
-                ];
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'So_Quy_Thu_Chi');
-                const safeTitle = fundConfig.fundName.replace(/[^a-zA-Z0-9\u00C0-\u1EF9]/g, '_');
-                const fileName = `${safeTitle}_${new Date().toISOString().split('T')[0]}.xlsx`;
-                XLSX.writeFile(wb, fileName);
-                showToast("Đã xuất file Excel (.xlsx) thành công!");
-            } else {
-                showToast("Đang tải thư viện Excel, vui lòng thử lại sau 2 giây!", "error");
-            }
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'So_Quy');
+            XLSX.writeFile(wb, `So_Quy_To_Nguon_Que_Duong_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast("Đã xuất file Excel thành công!");
         });
 
-        // Nút Làm mới dữ liệu thủ công
         document.getElementById('btnManualRefresh').addEventListener('click', forceSyncFromServer);
 
-        // Tự động làm mới mỗi 30 giây nếu trang đang mở (đảm bảo mọi máy luôn đồng bộ)
-        setInterval(() => {
-            if (!document.hidden && db && currentUser) {
-                const txColRef = collection(db, 'artifacts', appId, 'public', 'data', 'fund_transactions');
-                getDocsFromServer(txColRef).then((snap) => {
-                    const items = [];
-                    snap.forEach((docSnap) => {
-                        items.push({ id: docSnap.id, ...docSnap.data() });
-                    });
-                    if (JSON.stringify(items) !== JSON.stringify(allTransactions)) {
-                        allTransactions = items;
-                        processAndRenderData();
-                    }
-                    updateLastSyncTimestamp();
-                }).catch(() => {});
-            }
-        }, 30000);
-
-        // Tự động cập nhật ngay khi người dùng quay lại tab trên điện thoại (iOS Safari / Chrome)
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && db && currentUser) {
-                forceSyncFromServer();
-            }
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            initFirebase();
-        });
+        window.addEventListener('DOMContentLoaded', initFirebase);
     </script>
 </body>
 </html>
