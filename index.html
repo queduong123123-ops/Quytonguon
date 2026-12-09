@@ -63,42 +63,42 @@
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 bg-gradient-to-r from-sky-950 via-blue-900 to-sky-800 text-white shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
         </div>
-        <div class="w-full min-w-0">
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+            <span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full whitespace-nowrap">
               Đơn vị: 000đ
             </span>
-            <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-300/30 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span id="syncStatusBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-300/30 flex items-center gap-1.5 whitespace-nowrap">
               <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
               <span id="syncStatusText">Đang kết nối trực tuyến...</span>
             </span>
-            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-200 border border-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span id="roleBadge" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-200 border border-white/20 flex items-center gap-1.5 whitespace-nowrap">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
               Chế độ: Chỉ xem
             </span>
           </div>
-          <h1 class="block w-full text-xs sm:text-base md:text-lg font-extrabold tracking-tight leading-snug mt-1">
+          <h1 class="text-xs sm:text-base md:text-lg font-extrabold tracking-tight leading-snug mt-1">
             SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG
           </h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap shrink-0">
+      <div class="flex items-center gap-2 flex-wrap">
         <button id="unitToggleBtn" type="button" onclick="toggleUnitMode()" title="Đổi cách hiển thị số tiền"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
           <span>Hiển thị:</span>
           <strong id="unitLabel" class="text-amber-300">000đ</strong>
         </button>
 
         <button type="button" onclick="window.print()" title="In sổ / Lưu PDF"
-          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
+          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition flex items-center gap-1 cursor-pointer whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
@@ -106,7 +106,7 @@
         </button>
 
         <button id="authActionBtn" type="button" onclick="handleAuthButton()"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
@@ -135,7 +135,7 @@
           </span>
           <div>
             <div class="text-sm font-bold text-amber-950">Bảng điều khiển Quản trị viên (Lưu trực tuyến)</div>
-            <div class="text-xs text-amber-800">Thêm, sửa, xóa bút toán, nạp file Excel hoặc điều chỉnh tồn đầu kỳ sẽ đồng bộ trực tuyến.</div>
+            <div class="text-xs text-amber-800">Thêm, sửa, xóa bút toán, nạp file Excel hoặc điều chỉnh tồn đầu kỳ sẽ đồng bộ cho mọi người.</div>
           </div>
         </div>
 
@@ -528,7 +528,6 @@
     <span id="toastMessage"></span>
   </div>
 
-  <!-- CORE LEDGER UI & INTERACTIONS (RUNS IMMEDIATELY, NEVER BLOCKED BY NETWORK) -->
   <script>
     const BOOK1_OPENING_BALANCE = 1730;
     const BOOK1_INITIAL_RECORDS = [
@@ -600,7 +599,7 @@
     ];
 
     const DEFAULT_ADMIN_PASS = 'queduong2026';
-    const EMBEDDED_ONLINE_CONFIG = {
+    const firebaseConfig = {
       apiKey: "AIzaSyDN9VTSsgljcqwKk_GuerYEjqU3ra0ODSM",
       authDomain: "quytonguon.firebaseapp.com",
       projectId: "quytonguon",
@@ -608,13 +607,12 @@
       messagingSenderId: "132374030930",
       appId: "1:132374030930:web:5e78948344fbf2e55b0d8b"
     };
-    const EMBEDDED_BOOK_CODE = 'so-thu-chi-que-duong';
 
     let isAdmin = false;
     let unitFullVnd = false;
     let chartVisible = true;
     let chartInstance = null;
-    let onlineSaveHandler = null;
+    let saveOnlineFn = null;
 
     let appState = {
       openingBalance: BOOK1_OPENING_BALANCE,
@@ -659,13 +657,11 @@
     }
 
     function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      document.getElementById(id).classList.remove('hidden');
     }
 
     function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
+      document.getElementById(id).classList.add('hidden');
     }
 
     function formatNumberVi(num) {
@@ -719,10 +715,7 @@
         document.getElementById('adminPasswordInput').value = '';
         document.getElementById('loginErrorMsg').classList.add('hidden');
         openModal('loginModal');
-        setTimeout(() => {
-          const inp = document.getElementById('adminPasswordInput');
-          if (inp) inp.focus();
-        }, 80);
+        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 80);
       }
     }
 
@@ -755,11 +748,11 @@
       const oldPass = appState.adminPass;
       appState.adminPass = p;
       closeModal('changePasswordModal');
-      if (typeof onlineSaveHandler === 'function') {
-        const ok = await onlineSaveHandler('Đã cập nhật mật khẩu Quản trị trực tuyến.');
+      if (typeof saveOnlineFn === 'function') {
+        const ok = await saveOnlineFn('Đã cập nhật mật khẩu Quản trị trực tuyến.');
         if (!ok) appState.adminPass = oldPass;
       } else {
-        showToast('Đã cập nhật mật khẩu trên phiên hiện tại.');
+        showToast('Đã cập nhật mật khẩu.');
       }
     }
 
@@ -772,14 +765,14 @@
 
       if (isAdmin) {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-300"></span>Chế độ: Quản trị viên`;
-        badge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 flex items-center gap-1.5 whitespace-nowrap shrink-0';
+        badge.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 flex items-center gap-1.5 whitespace-nowrap';
         authBtnText.textContent = 'Thoát Quản trị';
         adminToolbar.classList.remove('hidden');
         viewerBar.classList.add('hidden');
         adminColHeader.classList.remove('hidden');
       } else {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>Chế độ: Chỉ xem`;
-        badge.className = 'text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-200 border border-white/20 flex items-center gap-1.5 whitespace-nowrap shrink-0';
+        badge.className = 'text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-200 border border-white/20 flex items-center gap-1.5 whitespace-nowrap';
         authBtnText.textContent = 'Đăng nhập Quản trị';
         adminToolbar.classList.add('hidden');
         viewerBar.classList.remove('hidden');
@@ -845,7 +838,6 @@
 
     function populateYearFilter() {
       const select = document.getElementById('yearFilter');
-      if (!select) return;
       const currentVal = select.value;
       const years = new Set();
       appState.records.forEach(r => {
@@ -1164,9 +1156,8 @@
 
       closeModal('entryModal');
       renderAll();
-
-      if (typeof onlineSaveHandler === 'function') {
-        const ok = await onlineSaveHandler(toastMsg);
+      if (typeof saveOnlineFn === 'function') {
+        const ok = await saveOnlineFn(toastMsg);
         if (!ok) {
           appState.records = prevRecords;
           renderAll();
@@ -1183,9 +1174,8 @@
       const prevRecords = [...appState.records];
       appState.records = appState.records.filter(r => r.id !== id);
       renderAll();
-
-      if (typeof onlineSaveHandler === 'function') {
-        const ok = await onlineSaveHandler(`Đã xóa ${label} và lưu trực tuyến.`);
+      if (typeof saveOnlineFn === 'function') {
+        const ok = await saveOnlineFn(`Đã xóa ${label} và lưu trực tuyến.`);
         if (!ok) {
           appState.records = prevRecords;
           renderAll();
@@ -1210,9 +1200,8 @@
       appState.openingBalance = val;
       closeModal('openingModal');
       renderAll();
-
-      if (typeof onlineSaveHandler === 'function') {
-        const ok = await onlineSaveHandler('Đã cập nhật tồn đầu kỳ trực tuyến.');
+      if (typeof saveOnlineFn === 'function') {
+        const ok = await saveOnlineFn('Đã cập nhật tồn đầu kỳ trực tuyến.');
         if (!ok) {
           appState.openingBalance = oldVal;
           renderAll();
@@ -1233,9 +1222,8 @@
       appState.records = JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS));
       appState.sourceName = 'Book1.xlsx (Sheet1)';
       clearFilters();
-
-      if (typeof onlineSaveHandler === 'function') {
-        const ok = await onlineSaveHandler('Đã khôi phục nguyên bản Book1.xlsx trực tuyến.');
+      if (typeof saveOnlineFn === 'function') {
+        const ok = await saveOnlineFn('Đã khôi phục nguyên bản Book1.xlsx trực tuyến.');
         if (!ok) {
           appState.openingBalance = prevState.openingBalance;
           appState.records = prevState.records;
@@ -1291,11 +1279,6 @@
       if (!isAdmin) return;
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-
-      if (typeof XLSX === 'undefined') {
-        showToast('Thư viện đọc Excel chưa tải xong, vui lòng thử lại.', true);
-        return;
-      }
 
       const reader = new FileReader();
       reader.onload = async function (e) {
@@ -1367,9 +1350,8 @@
           appState.records = imported;
           appState.sourceName = `${file.name} (${sheetName})`;
           clearFilters();
-
-          if (typeof onlineSaveHandler === 'function') {
-            const ok = await onlineSaveHandler(`Đã nạp ${imported.length} bút toán từ ${file.name} và lưu trực tuyến.`);
+          if (typeof saveOnlineFn === 'function') {
+            const ok = await saveOnlineFn(`Đã nạp ${imported.length} bút toán từ ${file.name} và lưu trực tuyến.`);
             if (!ok) {
               appState.records = prevRecords;
               appState.sourceName = prevSource;
@@ -1387,10 +1369,6 @@
     }
 
     function exportToExcel() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Thư viện xuất Excel chưa tải xong, vui lòng thử lại.', true);
-        return;
-      }
       const rows = computeLedgerWithBalances();
       const wsData = [
         ['', 'SỔ GHI CHÉP THU CHI TỔ NGUỒN QUẾ DƯƠNG', '', '', '', '', ''],
@@ -1503,100 +1481,96 @@
       });
     }
 
-    // Khởi tạo giao diện ngay lập tức để mọi nút bấm và dữ liệu gốc hiển thị không bị chờ mạng
     updateAuthUI();
     renderAll();
   </script>
 
-  <!-- ONLINE SYNC MODULE (NON-BLOCKING) -->
   <script type="module">
-    try {
-      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
-      const { getAuth, signInAnonymously, signInWithCustomToken } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
-      const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      const appId = typeof __app_id !== 'undefined' ? __app_id : EMBEDDED_BOOK_CODE;
-      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : EMBEDDED_ONLINE_CONFIG;
-      const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-      if (!firebaseConfig || !firebaseConfig.apiKey) {
-        setSyncBadge('error', 'Chưa cấu hình lưu trữ trực tuyến');
-      } else {
-        setSyncBadge('saving', 'Đang kết nối trực tuyến...');
+    async function initSharedLedger() {
+      try {
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        if (initialAuthToken) {
-          await signInWithCustomToken(auth, initialAuthToken);
-        } else {
+        try {
           await signInAnonymously(auth);
-        }
+        } catch (_) {}
 
-        const currentUser = auth.currentUser;
-        const ledgerRef = doc(db, 'artifacts', appId, 'public', 'data', 'ledger_que_duong', 'main_book');
+        const docRef = doc(db, 'so_thu_chi_que_duong', 'main_book');
 
-        onlineSaveHandler = async function (customToast = '') {
+        saveOnlineFn = async function (toastMsg = '') {
           try {
             setSyncBadge('saving', 'Đang lưu trực tuyến...');
-            appState.updatedAt = new Date().toISOString();
-            await setDoc(ledgerRef, {
+            const nowIso = new Date().toISOString();
+            await setDoc(docRef, {
               openingBalance: Number(appState.openingBalance) || 0,
               records: appState.records,
               sourceName: appState.sourceName || 'Book1.xlsx (Sheet1)',
               adminPass: appState.adminPass || DEFAULT_ADMIN_PASS,
-              updatedAt: appState.updatedAt,
-              updatedBy: currentUser ? currentUser.uid : 'anonymous'
+              updatedAt: nowIso
             });
+            appState.updatedAt = nowIso;
             setSyncBadge('live', 'Đã đồng bộ trực tuyến');
-            if (customToast) showToast(customToast);
+            if (toastMsg) showToast(toastMsg);
             return true;
           } catch (err) {
             console.error('Lỗi lưu trực tuyến:', err);
             setSyncBadge('error', 'Lỗi lưu trực tuyến');
-            showToast('Không thể lưu lên máy chủ trực tuyến. Kiểm tra kết nối mạng hoặc quyền Firestore.', true);
+            showToast('Không lưu được trực tuyến. Kiểm tra kết nối mạng hoặc quyền Firestore.', true);
             return false;
           }
         };
 
         onSnapshot(
-          ledgerRef,
+          docRef,
           async (snap) => {
             if (snap.exists()) {
-              const data = snap.data();
-              if (data && Array.isArray(data.records)) {
+              const d = snap.data();
+              if (d && Array.isArray(d.records)) {
                 appState = {
-                  openingBalance: typeof data.openingBalance === 'number' ? data.openingBalance : BOOK1_OPENING_BALANCE,
-                  records: data.records,
-                  sourceName: data.sourceName || 'Book1.xlsx (Sheet1)',
-                  adminPass: data.adminPass || DEFAULT_ADMIN_PASS,
-                  updatedAt: data.updatedAt || ''
+                  openingBalance: typeof d.openingBalance === 'number' ? d.openingBalance : BOOK1_OPENING_BALANCE,
+                  records: d.records,
+                  sourceName: d.sourceName || 'Book1.xlsx (Sheet1)',
+                  adminPass: d.adminPass || DEFAULT_ADMIN_PASS,
+                  updatedAt: d.updatedAt || ''
                 };
                 renderAll();
               }
               setSyncBadge('live', 'Đã đồng bộ trực tuyến');
             } else {
-              await setDoc(ledgerRef, {
-                openingBalance: BOOK1_OPENING_BALANCE,
-                records: JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS)),
-                sourceName: 'Book1.xlsx (Sheet1)',
-                adminPass: DEFAULT_ADMIN_PASS,
-                updatedAt: new Date().toISOString(),
-                updatedBy: currentUser ? currentUser.uid : 'anonymous'
-              });
-              setSyncBadge('live', 'Đã đồng bộ trực tuyến');
+              try {
+                const nowIso = new Date().toISOString();
+                await setDoc(docRef, {
+                  openingBalance: BOOK1_OPENING_BALANCE,
+                  records: JSON.parse(JSON.stringify(BOOK1_INITIAL_RECORDS)),
+                  sourceName: 'Book1.xlsx (Sheet1)',
+                  adminPass: DEFAULT_ADMIN_PASS,
+                  updatedAt: nowIso
+                });
+                appState.updatedAt = nowIso;
+                setSyncBadge('live', 'Đã đồng bộ trực tuyến');
+              } catch (initErr) {
+                console.error('Lỗi khởi tạo dữ liệu chung:', initErr);
+                setSyncBadge('error', 'Chưa ghi được dữ liệu chung');
+              }
             }
           },
           (err) => {
-            console.error('Lỗi lắng nghe trực tuyến:', err);
-            setSyncBadge('error', 'Chế độ xem sổ gốc (lỗi kết nối)');
+            console.error('Lỗi đọc dữ liệu chung:', err);
+            setSyncBadge('error', 'Lỗi kết nối dữ liệu chung');
           }
         );
+      } catch (err) {
+        console.error('Lỗi khởi tạo:', err);
+        setSyncBadge('error', 'Chưa kết nối trực tuyến');
       }
-    } catch (err) {
-      console.error('Lỗi tải module trực tuyến:', err);
-      setSyncBadge('error', 'Chưa kết nối trực tuyến');
     }
+
+    initSharedLedger();
   </script>
 </body>
 </html>
